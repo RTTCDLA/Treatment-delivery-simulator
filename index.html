@@ -5,52 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Beam-On Simulator</title>
 <style>
-  * { box-sizing: border-box; user-select: none; }
-  body {
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
     margin: 0;
-    min-height: 100vh;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background: #F0F8FF;
     font-family: Arial, Helvetica, sans-serif;
     color: #111827;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
   }
 
-  .screen { display: none; width: 100%; justify-content: center; align-items: center; }
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+  }
   .screen.active { display: flex; }
 
   .outer-box {
     background: #ECECEC;
     border: 3px groove #D0D0D0;
-    padding: 20px 24px;
+    padding: 18px 22px;
     text-align: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   }
   .inner-groove {
     border: 2px groove #D0D0D0;
-    padding: 8px 10px;
+    padding: 5px 7px;
     background: #ECECEC;
   }
 
   .home-title {
-    font-size: 24px;
+    font-size: 23px;
     font-weight: bold;
     color: #004080;
-    margin: 12px 0 24px 0;
+    margin: 10px 0 20px 0;
   }
 
-  .tk-btn {
+  .tk-btn, .continue-btn {
+    -webkit-appearance: none;
+    appearance: none;
     background: #EFEFEF;
-    border: 3px outset #D8D8D8;
+    border: 2px solid #9CA3AF;
+    box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9CA3AF;
     padding: 4px 10px;
-    font-size: 13px;
+    font-size: 12px;
+    font-family: inherit;
+    color: #111827;
     cursor: pointer;
     display: inline-block;
     text-align: center;
+    outline: none;
   }
-  .tk-btn:active { border-style: inset; }
+  .tk-btn:active, .continue-btn:active {
+    box-shadow: inset -1px -1px 0 #FFFFFF, inset 1px 1px 0 #6B7280;
+    background: #E2E5E9;
+  }
+  .continue-btn {
+    margin-top: 10px;
+    width: 170px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
 
   .radio-btn {
     display: block;
@@ -58,100 +80,92 @@
     margin: 4px auto;
     padding: 5px 8px;
     background: #EFEFEF;
-    border: 3px outset #D8D8D8;
+    border: 2px solid #9CA3AF;
+    box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9CA3AF;
     cursor: pointer;
     font-size: 13px;
+    line-height: 17px;
     text-align: center;
   }
   .radio-btn.selected {
-    border-style: inset;
-    background: #D9E2EC;
-    font-weight: bold;
+    box-shadow: inset -1px -1px 0 #FFFFFF, inset 1px 1px 0 #6B7280;
+    background: #D0DCEB;
   }
-
-  .continue-btn {
-    margin-top: 12px;
-    width: 170px;
-    padding: 5px 10px;
-    font-size: 13px;
-    background: #EFEFEF;
-    border: 2px outset #D4D4D4;
-    cursor: pointer;
-  }
-  .continue-btn:active { border-style: inset; }
 
   /* Beam-on layout */
   #screen-wrap {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
     flex-wrap: nowrap;
+    transform-origin: center center;
   }
   #main-col {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 5px;
   }
 
   .block-box {
     background: #ECECEC;
     border: 3px groove #D0D0D0;
-    padding: 8px;
+    padding: 5px 6px;
   }
 
   fieldset.lf {
     border: 2px groove #D0D0D0;
     margin: 0;
-    padding: 6px 8px 8px 8px;
+    padding: 3px 7px 5px 7px;
   }
   fieldset.lf > legend {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
-    padding: 0 5px;
+    padding: 0 4px;
   }
 
   .monitor-body {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: stretch;
   }
   .left-col {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    width: 162px;
-    gap: 10px;
+    width: 164px;
+    gap: 6px;
   }
   .sec-title {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
     text-align: left;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .beam-row {
     display: flex;
     align-items: center;
-    gap: 5px;
-    margin: 3px 0;
+    gap: 4px;
+    margin: 2px 0;
   }
   .beam-btn {
-    width: 110px;
-    padding: 3px 4px;
-    font-size: 12px;
+    width: 106px;
+    padding: 2px 4px;
+    font-size: 11px;
+    line-height: 15px;
     background: #EFEFEF;
-    border: 3px outset #D8D8D8;
+    border: 2px solid #9CA3AF;
+    box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9CA3AF;
     cursor: pointer;
     text-align: center;
   }
   .beam-btn.selected {
-    border-style: inset;
-    background: #DCE6F2;
-    font-weight: bold;
+    box-shadow: inset -1px -1px 0 #FFFFFF, inset 1px 1px 0 #6B7280;
+    background: #D0DCEB;
   }
   .beam-tick {
-    font-size: 13px;
-    width: 18px;
+    font-size: 12px;
+    width: 16px;
     text-align: center;
     color: #16A34A;
     font-weight: bold;
@@ -159,14 +173,15 @@
 
   .interlock-pill {
     width: 100%;
-    padding: 3px 6px;
-    margin: 3px 0;
+    padding: 2px 5px;
+    margin: 2px 0;
     font-size: 11px;
     font-weight: bold;
     color: #FFFFFF;
     border: 1px solid #8C3B3B;
     background: #B04A4A;
     text-align: left;
+    white-space: nowrap;
   }
   .interlock-pill.ready {
     background: #2E8B57;
@@ -181,22 +196,22 @@
   .right-col {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 4px;
   }
 
   /* Row 1: Patient + Session + MLC */
   .top-row {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: flex-start;
   }
-  .top-card { flex: 1; min-width: 168px; }
-  .info-line { font-size: 12px; margin: 3px 0; text-align: left; white-space: nowrap; }
+  .top-card { flex: 1; min-width: 156px; }
+  .info-line { font-size: 11px; margin: 2px 0; text-align: left; white-space: nowrap; }
   .sess-grid {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 4px 10px;
-    font-size: 12px;
+    gap: 2px 8px;
+    font-size: 11px;
     align-items: center;
   }
   .sess-val { font-weight: bold; text-align: right; }
@@ -213,32 +228,36 @@
   .center-box { display: flex; flex-direction: column; align-items: center; }
   .bd-grid {
     display: grid;
-    grid-template-columns: 74px 106px 76px 116px;
-    gap: 3px 6px;
+    grid-template-columns: 68px 102px 72px 110px;
+    gap: 2px 5px;
     align-items: center;
-    font-size: 12px;
+    font-size: 11px;
   }
   .bd-lbl { text-align: right; }
   .sunken {
     background: #ECECEC;
     border: 2px inset #D0D0D0;
     padding: 1px 4px;
-    font-size: 12px;
-    min-height: 20px;
+    font-size: 11px;
+    min-height: 18px;
+    line-height: 14px;
     text-align: left;
     white-space: nowrap;
   }
 
   /* Row 3: MU Progress */
-  .mu-sec { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mu-sec { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   #mu-canvas { border: 1px solid #000; display: block; background: #d9d9d9; }
-  #dose-rate-label { font-size: 12px; }
+  #dose-rate-label { font-size: 11px; }
   #rad-warning {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
-    padding: 2px 12px;
-    min-height: 22px;
-    line-height: 18px;
+    padding: 1px 10px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
   }
 
   /* Row 4: Couch + Gantry + Close Plan */
@@ -246,31 +265,35 @@
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 8px;
+    gap: 6px;
   }
   .geom-table-box { display: flex; flex-direction: column; }
   .geom-grid {
     display: grid;
     gap: 2px 4px;
     align-items: center;
-    font-size: 12px;
+    font-size: 11px;
   }
-  .couch-grid { grid-template-columns: 68px 54px 54px; }
-  .gantry-grid { grid-template-columns: 46px 74px 74px; }
+  .couch-grid { grid-template-columns: 62px 50px 50px; }
+  .gantry-grid { grid-template-columns: 42px 68px 68px; }
   .ghdr { font-weight: bold; text-align: center; font-size: 11px; }
   .gkey { text-align: right; }
 
   .tol-wrap { position: relative; grid-column: 2 / span 2; }
   #tol-btn {
     width: 100%;
-    padding: 2px 4px;
-    font-size: 12px;
+    padding: 1px 4px;
+    font-size: 11px;
     background: #EFEFEF;
-    border: 3px outset #D8D8D8;
+    border: 2px solid #9CA3AF;
+    box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9CA3AF;
     cursor: pointer;
     text-align: center;
   }
-  #tol-btn:active { border-style: inset; }
+  #tol-btn:active {
+    box-shadow: inset -1px -1px 0 #FFFFFF, inset 1px 1px 0 #6B7280;
+    background: #E2E5E9;
+  }
   #tol-menu {
     display: none;
     position: absolute;
@@ -284,8 +307,8 @@
   }
   #tol-menu.open { display: block; }
   .tol-item {
-    padding: 5px 8px;
-    font-size: 12px;
+    padding: 4px 8px;
+    font-size: 11px;
     cursor: pointer;
     text-align: left;
   }
@@ -296,28 +319,28 @@
     text-align: center;
     font-size: 11px;
     font-weight: bold;
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   /* Console */
   .console-deck {
     background: #D6D8DC;
     border: 2px groove #B0B4BC;
-    padding: 8px;
+    padding: 5px 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
   }
   .c-col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     flex: 1;
   }
   .c-hdr {
-    font-size: 10px;
+    font-size: 9px;
     font-weight: bold;
     color: #000000;
     letter-spacing: 0.3px;
@@ -329,29 +352,34 @@
     margin: 2px 0;
   }
   .c-btn {
-    width: 108px;
-    padding: 5px 4px;
-    font-size: 11px;
+    width: 96px;
+    padding: 4px 3px;
+    font-size: 10px;
     font-weight: bold;
     background: #E5E7EB;
     color: #111827;
-    border: 2px outset #D1D5DB;
-    outline: 1px solid #1F2937;
+    border: 1px solid #1F2937;
+    box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9CA3AF;
     cursor: pointer;
     text-align: center;
+    white-space: nowrap;
   }
   .c-btn:hover { background: #F3F4F6; }
-  .c-btn:active { border-style: inset; background: #D1D5DB; }
+  .c-btn:active {
+    background: #D1D5DB;
+    box-shadow: inset -1px -1px 0 #FFFFFF, inset 1px 1px 0 #6B7280;
+  }
   .c-btn.beam-ready {
     background: #22C55E;
     color: #FFFFFF;
-    outline-color: #14532D;
+    border-color: #14532D;
+    box-shadow: inset 1px 1px 0 #86EFAC, inset -1px -1px 0 #15803D;
   }
   .c-btn.beam-ready:hover { background: #16A34A; }
   .c-btn.estop {
     color: #B03A2E;
     line-height: 1.2;
-    padding: 6px 4px;
+    padding: 5px 3px;
   }
 
   #keyswitch-canvas { cursor: pointer; display: block; }
@@ -483,7 +511,7 @@
                   <div class="mlc-wrap">
                     <div class="sec-title" style="text-align:center;">MLC Shape</div>
                     <div class="mlc-border">
-                      <canvas id="mlc-canvas" width="148" height="116"></canvas>
+                      <canvas id="mlc-canvas" width="136" height="100"></canvas>
                     </div>
                   </div>
                 </div>
@@ -503,8 +531,8 @@
                 </div>
 
                 <div class="mu-sec">
-                  <div style="font-size:12px;font-weight:bold;">MU Progress</div>
-                  <canvas id="mu-canvas" width="320" height="24"></canvas>
+                  <div style="font-size:11px;font-weight:bold;">MU Progress</div>
+                  <canvas id="mu-canvas" width="300" height="20"></canvas>
                   <div id="dose-rate-label">Dose Rate: 0 MU/min</div>
                   <div id="rad-warning"></div>
                 </div>
@@ -540,7 +568,7 @@
                       </div>
                     </div>
 
-                    <div class="tk-btn" id="btn-close-plan" style="width:105px;padding:3px 4px;font-size:12px;">Close Plan</div>
+                    <div class="tk-btn" id="btn-close-plan" style="width:94px;padding:3px 4px;font-size:11px;">Close Plan</div>
                   </div>
                   <div id="tol-warning"></div>
                 </div>
@@ -556,8 +584,8 @@
             <div class="console-deck">
               <div class="c-col">
                 <div class="c-hdr">IMAGER</div>
-                <div class="c-btn" id="btn-retract-imager" style="width:116px;">Retract Imager</div>
-                <div class="c-btn" id="btn-deploy-imager" style="width:116px;">Deploy Imager</div>
+                <div class="c-btn" id="btn-retract-imager" style="width:104px;">Retract Imager</div>
+                <div class="c-btn" id="btn-deploy-imager" style="width:104px;">Deploy Imager</div>
               </div>
               <div class="v-div"></div>
               <div class="c-col">
@@ -568,13 +596,13 @@
               <div class="v-div"></div>
               <div class="c-col" style="flex:0 0 auto;">
                 <div class="c-hdr">KEYSWITCH</div>
-                <canvas id="keyswitch-canvas" width="86" height="74"></canvas>
+                <canvas id="keyswitch-canvas" width="78" height="64"></canvas>
               </div>
               <div class="v-div"></div>
               <div class="c-col">
                 <div class="c-hdr">BEAM CONTROL</div>
-                <div class="c-btn" id="btn-beam-on" style="width:100px;">▶  Beam On</div>
-                <div class="c-btn" id="btn-pause" style="width:100px;">⏸  Pause</div>
+                <div class="c-btn" id="btn-beam-on" style="width:94px;">▶  Beam On</div>
+                <div class="c-btn" id="btn-pause" style="width:94px;">⏸  Pause</div>
               </div>
               <div class="v-div"></div>
               <div class="c-col">
@@ -584,7 +612,7 @@
               </div>
               <div class="v-div"></div>
               <div class="c-col" style="flex:0 0 auto;">
-                <div class="c-btn estop" id="btn-estop" style="width:104px;">EMERGENCY<br/>STOP</div>
+                <div class="c-btn estop" id="btn-estop" style="width:96px;">EMERGENCY<br/>STOP</div>
               </div>
             </div>
           </fieldset>
@@ -593,8 +621,8 @@
 
       <!-- Always-visible CCTV panel -->
       <div class="block-box" style="text-align:center;">
-        <div style="font-size:12px;font-weight:bold;margin-bottom:4px;">CCTV</div>
-        <canvas id="camera-canvas" width="250" height="250"></canvas>
+        <div style="font-size:11px;font-weight:bold;margin-bottom:3px;">CCTV</div>
+        <canvas id="camera-canvas" width="230" height="230"></canvas>
       </div>
     </div>
   </div>
@@ -605,7 +633,7 @@
       <div class="modal-inner" id="modal-body"></div>
     </div>
   </div>
-<script>
+  <script>
 const PATIENTS = {
   "John Smith":  { gender: "male",   DOB: "20/02/1958", hosp: "A123BCD" },
   "Jane Doe":    { gender: "female", DOB: "19/08/1970", hosp: "X456YZE" },
@@ -793,9 +821,25 @@ function logEvent(msg) {
   SESSION_LOG.push(`${d.toISOString()} - ${msg}`);
 }
 
+function fitToViewport() {
+  const screen = document.getElementById("screen-beamon");
+  const wrap = document.getElementById("screen-wrap");
+  if (!screen || !wrap || !screen.classList.contains("active")) return;
+  wrap.style.transform = "none";
+  const availW = screen.clientWidth - 12;
+  const availH = screen.clientHeight - 12;
+  const natW = wrap.offsetWidth;
+  const natH = wrap.offsetHeight;
+  if (natW > 0 && natH > 0) {
+    const scale = Math.min(1, availW / natW, availH / natH);
+    wrap.style.transform = scale < 0.999 ? `scale(${scale})` : "none";
+  }
+}
+
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+  if (id === "screen-beamon") requestAnimationFrame(fitToViewport);
 }
 
 function closeModal() {
@@ -1000,6 +1044,7 @@ function loadPlan(planType) {
   logEvent(`Plan loaded: ${selectedPlanType} for ${selectedPatient}`);
   buildBeamOnScreen();
   updatePlanParams();
+  fitToViewport();
 }
 
 // --- Beam-On Screen Setup ---
@@ -1134,7 +1179,7 @@ function drawMlc() {
   const cvs = document.getElementById("mlc-canvas");
   if (!cvs) return;
   const ctx = cvs.getContext("2d");
-  const w = 148, h = 116, cx = w / 2;
+  const w = cvs.width, h = cvs.height, cx = w / 2, sx = w / 148;
   ctx.fillStyle = "#EDEDED";
   ctx.fillRect(0, 0, w, h);
 
@@ -1155,15 +1200,16 @@ function drawMlc() {
   for (let i = 0; i < n; i++) {
     const y1 = Math.round(i * (h / n));
     const y2 = Math.round((i + 1) * (h / n));
+    const off = offsets[i] * sx;
     let lx, rx;
     if (isVmat) {
-      const modL = 18 * Math.sin(phase + i * 0.45);
-      const modR = 18 * Math.cos(phase * 0.9 - i * 0.35);
-      lx = Math.max(8, Math.min(w - 20, cx - offsets[i] + modL));
-      rx = Math.min(w - 8, Math.max(lx + 8, cx + offsets[i] + modR));
+      const modL = 16.5 * sx * Math.sin(phase + i * 0.45);
+      const modR = 16.5 * sx * Math.cos(phase * 0.9 - i * 0.35);
+      lx = Math.max(7, Math.min(w - 18, cx - off + modL));
+      rx = Math.min(w - 7, Math.max(lx + 7, cx + off + modR));
     } else {
-      lx = cx - offsets[i];
-      rx = cx + offsets[i];
+      lx = cx - off;
+      rx = cx + off;
     }
     ctx.fillStyle = "#808080";
     ctx.fillRect(0, y1, lx, y2 - y1);
@@ -1176,7 +1222,7 @@ function drawMlc() {
 function drawProgress(beam) {
   const cvs = document.getElementById("mu-canvas");
   const ctx = cvs.getContext("2d");
-  const w = 320, h = 24;
+  const w = cvs.width, h = cvs.height;
   const mu = currentMu[beam] || 0;
   const maxMu = PLAN[beam]["Monitor Units"] || 0;
   const frac = maxMu > 0 ? mu / maxMu : 0;
@@ -1187,7 +1233,7 @@ function drawProgress(beam) {
   ctx.fillRect(0, 0, frac * w, h);
 
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = "bold 12px Arial";
+  ctx.font = "bold 11px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(`${mu} / ${maxMu} MU`, w / 2, h / 2);
@@ -1197,19 +1243,19 @@ function drawKeyswitch() {
   const cvs = document.getElementById("keyswitch-canvas");
   if (!cvs) return;
   const ctx = cvs.getContext("2d");
-  ctx.clearRect(0, 0, 86, 74);
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
 
   const isOn = interlocks["Keyswitch"];
-  const cx = 40, cy = 44;
+  const cx = 36, cy = 38;
 
-  ctx.font = "bold 9px Arial";
+  ctx.font = "bold 8px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = isOn ? "#6B7280" : "#B91C1C";
-  ctx.fillText("OFF", cx, 8);
+  ctx.fillText("OFF", cx, 7);
 
   ctx.beginPath();
-  ctx.arc(cx, 18, 3, 0, Math.PI * 2);
+  ctx.arc(cx, 15, 2.5, 0, Math.PI * 2);
   ctx.fillStyle = isOn ? "#9CA3AF" : "#EF4444";
   ctx.fill();
   ctx.strokeStyle = "#4B5563";
@@ -1217,17 +1263,17 @@ function drawKeyswitch() {
   ctx.stroke();
 
   ctx.fillStyle = isOn ? "#15803D" : "#6B7280";
-  ctx.fillText("ON", 73, 22);
+  ctx.fillText("ON", 67, 19);
 
   ctx.beginPath();
-  ctx.arc(64, 30, 3, 0, Math.PI * 2);
+  ctx.arc(57, 25, 2.5, 0, Math.PI * 2);
   ctx.fillStyle = isOn ? "#22C55E" : "#9CA3AF";
   ctx.fill();
   ctx.stroke();
 
   // Bezel & cylinder
   ctx.beginPath();
-  ctx.arc(cx, cy, 21, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 18, 0, Math.PI * 2);
   ctx.fillStyle = "#CBD5E1";
   ctx.fill();
   ctx.strokeStyle = "#64748B";
@@ -1235,7 +1281,7 @@ function drawKeyswitch() {
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 13, 0, Math.PI * 2);
   ctx.fillStyle = "#1F2937";
   ctx.fill();
   ctx.strokeStyle = "#4B5563";
@@ -1248,7 +1294,7 @@ function drawKeyswitch() {
   const vx = Math.cos(rad), vy = Math.sin(rad);
   const pt = (a, p) => [cx + a * ux + p * vx, cy + a * uy + p * vy];
 
-  const pts = [pt(17,-4.5), pt(17,4.5), pt(6,2.8), pt(-14,2.8), pt(-14,-2.8), pt(6,-2.8)];
+  const pts = [pt(15,-4), pt(15,4), pt(5,2.5), pt(-12,2.5), pt(-12,-2.5), pt(5,-2.5)];
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
@@ -1258,7 +1304,7 @@ function drawKeyswitch() {
   ctx.strokeStyle = "#111827";
   ctx.stroke();
 
-  const p1 = pt(-11, 0), p2 = pt(14, 0);
+  const p1 = pt(-9, 0), p2 = pt(12, 0);
   ctx.beginPath();
   ctx.moveTo(p1[0], p1[1]);
   ctx.lineTo(p2[0], p2[1]);
@@ -1266,9 +1312,9 @@ function drawKeyswitch() {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const dot = pt(12, 0);
+  const dot = pt(10.5, 0);
   ctx.beginPath();
-  ctx.arc(dot[0], dot[1], 2, 0, Math.PI * 2);
+  ctx.arc(dot[0], dot[1], 1.8, 0, Math.PI * 2);
   ctx.fillStyle = isOn ? "#22C55E" : "#EF4444";
   ctx.fill();
 }
@@ -1290,9 +1336,10 @@ function drawRoomCamera() {
   const cvs = document.getElementById("camera-canvas");
   if (!cvs) return;
   const ctx = cvs.getContext("2d");
-  ctx.clearRect(0, 0, 250, 250);
-  const cx = 125, cy = 125, rRing = 100;
+  const w = cvs.width, h = cvs.height, cx = w / 2, cy = h / 2, s = w / 250;
+  ctx.clearRect(0, 0, w, h);
 
+  const rRing = 100 * s;
   ctx.beginPath();
   ctx.arc(cx, cy, rRing, 0, Math.PI * 2);
   ctx.strokeStyle = "#374151";
@@ -1304,17 +1351,17 @@ function drawRoomCamera() {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   [[0,"0°",0,-112],[90,"90°",112,0],[180,"180°",0,112],[270,"270°",-112,0]].forEach(([,lbl,dx,dy]) => {
-    ctx.fillText(lbl, cx + dx, cy + dy);
+    ctx.fillText(lbl, cx + dx * s, cy + dy * s);
   });
 
   const lat = COUCH_ACTUAL ? parseFloat(COUCH_ACTUAL.Lat) : 0;
   const vert = COUCH_ACTUAL ? parseFloat(COUCH_ACTUAL.Vert) : 0;
-  const bedX = cx + Math.max(-25, Math.min(25, lat * 1.7));
-  const bedY = cy + Math.max(-5.5, Math.min(7.0, -vert * 0.55));
+  const bedX = cx + Math.max(-25, Math.min(25, lat * 1.7)) * s;
+  const bedY = cy + Math.max(-5.5, Math.min(7.0, -vert * 0.55)) * s;
 
   // Patient torso + head
   ctx.beginPath();
-  ctx.ellipse(bedX, bedY - 3, 36, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(bedX, bedY - 3 * s, 36 * s, 10 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#93C5FD";
   ctx.fill();
   ctx.strokeStyle = "#3B82F6";
@@ -1322,23 +1369,23 @@ function drawRoomCamera() {
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.ellipse(bedX, bedY - 10, 10, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(bedX, bedY - 10 * s, 10 * s, 8 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#BFDBFE";
   ctx.fill();
   ctx.stroke();
 
   // Couch tabletop & pedestal
   ctx.fillStyle = "#64748B";
-  ctx.fillRect(bedX - 38, bedY + 6, 76, 5);
+  ctx.fillRect(bedX - 38 * s, bedY + 6 * s, 76 * s, 5 * s);
   ctx.strokeStyle = "#CBD5E1";
-  ctx.strokeRect(bedX - 38, bedY + 6, 76, 5);
+  ctx.strokeRect(bedX - 38 * s, bedY + 6 * s, 76 * s, 5 * s);
   ctx.fillStyle = "#475569";
-  ctx.fillRect(bedX - 7, bedY + 11, 14, 11);
+  ctx.fillRect(bedX - 7 * s, bedY + 11 * s, 14 * s, 11 * s);
 
   const rad = GANTRY_ACTUAL_ANGLE * Math.PI / 180;
   const ux = Math.sin(rad), uy = -Math.cos(rad);
   const vx = Math.cos(rad), vy = Math.sin(rad);
-  const pt = (a, p) => [cx + a * ux + p * vx, cy + a * uy + p * vy];
+  const pt = (a, p) => [cx + (a * ux + p * vx) * s, cy + (a * uy + p * vy) * s];
 
   // Beam cone
   const beamRunning = Boolean(activeBeam && beamStates[activeBeam] === "on");
@@ -1364,14 +1411,14 @@ function drawRoomCamera() {
   ctx.strokeStyle = "#16A34A";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
-  ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
+  ctx.moveTo(cx - 8 * s, cy); ctx.lineTo(cx + 8 * s, cy);
+  ctx.moveTo(cx, cy - 8 * s); ctx.lineTo(cx, cy + 8 * s);
   ctx.stroke();
 
   // kV Imager arms
   const armIn = 68 + (90 - 68) * imagerPos;
   for (const side of [-1, 1]) {
-    const pOut = pt(0, side * rRing), pIn = pt(0, side * armIn);
+    const pOut = pt(0, side * 100), pIn = pt(0, side * armIn);
     ctx.strokeStyle = "#60A5FA";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -1408,17 +1455,17 @@ function drawRoomCamera() {
   ctx.fillStyle = beamRunning ? "#EF4444" : "#22C55E";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText("● LIVE", 8, 8);
+  ctx.fillText("● LIVE", 7, 7);
 
   const angDisp = Math.round(GANTRY_ACTUAL_ANGLE) % 360;
   ctx.fillStyle = "#E5E7EB";
   ctx.textAlign = "right";
-  ctx.fillText(`Gantry: ${angDisp}°`, 242, 8);
+  ctx.fillText(`Gantry: ${angDisp}°`, w - 7, 7);
 
   ctx.fillStyle = "#93C5FD";
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  ctx.fillText(`Couch Lat: ${lat.toFixed(1)} cm`, 8, 242);
+  ctx.fillText(`Couch Lat: ${lat.toFixed(1)} cm`, 7, h - 7);
 }
 
 // --- Logic: Interlocks, Imager, Beam, Drive, Couch ---
@@ -1545,25 +1592,20 @@ function showRadiationWarning(show) {
   const el = document.getElementById("rad-warning");
   if (!show) {
     radFlashState = false;
-    el.textContent = "";
-    el.style.background = "transparent";
-    el.style.color = "inherit";
+    el.textContent = "☢️ RADIATION ON";
+    el.style.visibility = "hidden";
     return;
   }
+  el.textContent = "☢️ RADIATION ON";
+  el.style.background = "#DC2626";
+  el.style.color = "#FFFFFF";
   const tick = () => {
     if (!activeBeam || beamStates[activeBeam] !== "on") {
       showRadiationWarning(false);
       return;
     }
     radFlashState = !radFlashState;
-    if (radFlashState) {
-      el.textContent = "☢️ RADIATION ON";
-      el.style.background = "#DC2626";
-      el.style.color = "#FFFFFF";
-    } else {
-      el.textContent = "";
-      el.style.background = "transparent";
-    }
+    el.style.visibility = radFlashState ? "visible" : "hidden";
     radFlashTimer = setTimeout(tick, 450);
   };
   radFlashState = false;
@@ -1586,6 +1628,7 @@ function updatePlanTolerance(site) {
       const tw = document.getElementById("tol-warning");
       tw.textContent = "";
       tw.style.display = "none";
+      fitToViewport();
     }
   }
 }
@@ -1613,6 +1656,7 @@ function requestToleranceOverride(outOfTol) {
     tw.style.color = "#D97706";
     tw.style.display = "block";
     closeModal();
+    fitToViewport();
   };
 }
 
@@ -1658,6 +1702,7 @@ function beamOn() {
     tw.textContent = "⚠ Couch Out of Tolerance: " + outOfTol.join(", ");
     tw.style.color = "#DC2626";
     tw.style.display = "block";
+    fitToViewport();
     return requestToleranceOverride(outOfTol);
   }
   toleranceInterlock = false;
@@ -1925,6 +1970,7 @@ function couchCentre() {
   const tw = document.getElementById("tol-warning");
   tw.textContent = "";
   tw.style.display = "none";
+  fitToViewport();
   startCouchMove({ Rotation: 0.0, Vert: 0.0, Long: 140.0, Lat: 0.0 }, false);
 }
 
@@ -1942,6 +1988,7 @@ function couchRestore() {
   const tw = document.getElementById("tol-warning");
   tw.textContent = "";
   tw.style.display = "none";
+  fitToViewport();
   startCouchMove({ ...couchSavedActual }, true);
 }
 
@@ -2024,6 +2071,7 @@ bindHold("btn-drive-cw", "CW");
 bindHold("btn-drive-ccw", "CCW");
 window.addEventListener("mouseup", stopDrive);
 window.addEventListener("touchend", stopDrive);
+window.addEventListener("resize", fitToViewport);
 
 document.getElementById("tol-btn").onclick = (e) => {
   e.stopPropagation();
@@ -2039,4 +2087,4 @@ buildHomeScreen();
 buildPatientScreen();
 </script>
 </body>
-</html>                 
+</html>
