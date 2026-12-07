@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beam-On Simulator</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #F0F8FF;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .screen { display: none; width: 100%; justify-content: center; align-items: center; }
+  .screen.active { display: flex; }
+
+  .outer-box {
+    background: #ECECEC;
+    border: 3px groove #D0D0D0;
+    padding: 20px 24px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .inner-groove {
+    border: 2px groove #D0D0D0;
+    padding: 8px 10px;
+    background: #ECECEC;
+  }
+
+  .home-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #004080;
+    margin: 12px 0 24px 0;
+  }
+
+  .tk-btn {
+    background: #EFEFEF;
+    border: 3px outset #D8D8D8;
+    padding: 4px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-block;
+    text-align: center;
+  }
+  .tk-btn:active { border-style: inset; }
+
+  .radio-btn {
+    display: block;
+    width: 190px;
+    margin: 4px auto;
+    padding: 5px 8px;
+    background: #EFEFEF;
+    border: 3px outset #D8D8D8;
+    cursor: pointer;
+    font-size: 13px;
+    text-align: center;
+  }
+  .radio-btn.selected {
+    border-style: inset;
+    background: #D9E2EC;
+    font-weight: bold;
+  }
+
+  .continue-btn {
+    margin-top: 12px;
+    width: 170px;
+    padding: 5px 10px;
+    font-size: 13px;
+    background: #EFEFEF;
+    border: 2px outset #D4D4D4;
+    cursor: pointer;
+  }
+  .continue-btn:active { border-style: inset; }
+
+  /* Beam-on layout */
+  #screen-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  #main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .block-box {
+    background: #ECECEC;
+    border: 3px groove #D0D0D0;
+    padding: 8px;
+  }
+
+  fieldset.lf {
+    border: 2px groove #D0D0D0;
+    margin: 0;
+    padding: 6px 8px 8px 8px;
+  }
+  fieldset.lf > legend {
+    font-size: 13px;
+    font-weight: bold;
+    padding: 0 5px;
+  }
+
+  .monitor-body {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 162px;
+    gap: 10px;
+  }
+  .sec-title {
+    font-size: 12px;
+    font-weight: bold;
+    text-align: left;
+    margin-bottom: 3px;
+  }
+
+  .beam-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 3px 0;
+  }
+  .beam-btn {
+    width: 110px;
+    padding: 3px 4px;
+    font-size: 12px;
+    background: #EFEFEF;
+    border: 3px outset #D8D8D8;
+    cursor: pointer;
+    text-align: center;
+  }
+  .beam-btn.selected {
+    border-style: inset;
+    background: #DCE6F2;
+    font-weight: bold;
+  }
+  .beam-tick {
+    font-size: 13px;
+    width: 18px;
+    text-align: center;
+    color: #16A34A;
+    font-weight: bold;
+  }
+
+  .interlock-pill {
+    width: 100%;
+    padding: 3px 6px;
+    margin: 3px 0;
+    font-size: 11px;
+    font-weight: bold;
+    color: #FFFFFF;
+    border: 1px solid #8C3B3B;
+    background: #B04A4A;
+    text-align: left;
+  }
+  .interlock-pill.ready {
+    background: #2E8B57;
+    border-color: #1E603B;
+  }
+  .interlock-pill.moving {
+    background: #6B7280;
+    border-color: #4B5563;
+  }
+  .interlock-pill.clickable { cursor: pointer; }
+
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* Row 1: Patient + Session + MLC */
+  .top-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .top-card { flex: 1; min-width: 168px; }
+  .info-line { font-size: 12px; margin: 3px 0; text-align: left; white-space: nowrap; }
+  .sess-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 10px;
+    font-size: 12px;
+    align-items: center;
+  }
+  .sess-val { font-weight: bold; text-align: right; }
+
+  .mlc-wrap { text-align: center; }
+  .mlc-border {
+    background: #000000;
+    padding: 2px;
+    display: inline-block;
+  }
+  #mlc-canvas { display: block; background: #EDEDED; }
+
+  /* Row 2: Beam Data */
+  .center-box { display: flex; flex-direction: column; align-items: center; }
+  .bd-grid {
+    display: grid;
+    grid-template-columns: 74px 106px 76px 116px;
+    gap: 3px 6px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .bd-lbl { text-align: right; }
+  .sunken {
+    background: #ECECEC;
+    border: 2px inset #D0D0D0;
+    padding: 1px 4px;
+    font-size: 12px;
+    min-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* Row 3: MU Progress */
+  .mu-sec { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  #mu-canvas { border: 1px solid #000; display: block; background: #d9d9d9; }
+  #dose-rate-label { font-size: 12px; }
+  #rad-warning {
+    font-size: 14px;
+    font-weight: bold;
+    padding: 2px 12px;
+    min-height: 22px;
+    line-height: 18px;
+  }
+
+  /* Row 4: Couch + Gantry + Close Plan */
+  .tables-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .geom-table-box { display: flex; flex-direction: column; }
+  .geom-grid {
+    display: grid;
+    gap: 2px 4px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .couch-grid { grid-template-columns: 68px 54px 54px; }
+  .gantry-grid { grid-template-columns: 46px 74px 74px; }
+  .ghdr { font-weight: bold; text-align: center; font-size: 11px; }
+  .gkey { text-align: right; }
+
+  .tol-wrap { position: relative; grid-column: 2 / span 2; }
+  #tol-btn {
+    width: 100%;
+    padding: 2px 4px;
+    font-size: 12px;
+    background: #EFEFEF;
+    border: 3px outset #D8D8D8;
+    cursor: pointer;
+    text-align: center;
+  }
+  #tol-btn:active { border-style: inset; }
+  #tol-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    min-width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #6B7280;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    z-index: 50;
+  }
+  #tol-menu.open { display: block; }
+  .tol-item {
+    padding: 5px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .tol-item:hover { background: #2563EB; color: #FFFFFF; }
+
+  #tol-warning {
+    display: none;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+
+  /* Console */
+  .console-deck {
+    background: #D6D8DC;
+    border: 2px groove #B0B4BC;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .c-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+  }
+  .c-hdr {
+    font-size: 10px;
+    font-weight: bold;
+    color: #000000;
+    letter-spacing: 0.3px;
+  }
+  .v-div {
+    width: 1px;
+    align-self: stretch;
+    background: #B0B4BC;
+    margin: 2px 0;
+  }
+  .c-btn {
+    width: 108px;
+    padding: 5px 4px;
+    font-size: 11px;
+    font-weight: bold;
+    background: #E5E7EB;
+    color: #111827;
+    border: 2px outset #D1D5DB;
+    outline: 1px solid #1F2937;
+    cursor: pointer;
+    text-align: center;
+  }
+  .c-btn:hover { background: #F3F4F6; }
+  .c-btn:active { border-style: inset; background: #D1D5DB; }
+  .c-btn.beam-ready {
+    background: #22C55E;
+    color: #FFFFFF;
+    outline-color: #14532D;
+  }
+  .c-btn.beam-ready:hover { background: #16A34A; }
+  .c-btn.estop {
+    color: #B03A2E;
+    line-height: 1.2;
+    padding: 6px 4px;
+  }
+
+  #keyswitch-canvas { cursor: pointer; display: block; }
+  #camera-canvas {
+    display: block;
+    background: #111827;
+    border: 2px inset #9CA3AF;
+  }
+
+  /* Modals */
+  #modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  #modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #F0F8FF;
+    padding: 14px;
+    border: 2px solid #94A3B8;
+    min-width: 340px;
+    max-width: 520px;
+  }
+  .modal-inner {
+    background: #ECECEC;
+    border: 3px groove #D0D0D0;
+    padding: 16px 20px;
+    text-align: left;
+  }
+  .modal-inner input {
+    padding: 4px 6px;
+    font-size: 13px;
+    width: 120px;
+    margin-top: 4px;
+  }
+  .modal-actions {
+    margin-top: 14px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Home Screen -->
+  <div id="screen-home" class="screen active">
+    <div class="outer-box">
+      <div class="home-title">☢️ Treatment Delivery Simulator ☢️</div>
+      <div style="font-size:14px;font-weight:bold;margin-bottom:6px;">Please select mode</div>
+      <div class="inner-groove" id="home-mode-list"></div>
+      <button class="continue-btn" id="home-continue-btn">Continue</button>
+    </div>
+  </div>
+
+  <!-- Patient Select Screen -->
+  <div id="screen-patient" class="screen">
+    <div class="outer-box">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:8px;">Select Patient</div>
+      <div style="font-size:13px;font-weight:bold;margin-bottom:4px;">Patients</div>
+      <div class="inner-groove" id="patient-list"></div>
+      <button class="continue-btn" id="patient-continue-btn">Continue</button>
+    </div>
+  </div>
+
+  <!-- Patient Prompt Screen -->
+  <div id="screen-prompt" class="screen">
+    <div class="outer-box">
+      <div id="prompt-title" style="font-size:16px;font-weight:bold;margin-bottom:10px;"></div>
+      <div id="prompt-text" style="font-size:14px;margin-bottom:14px;text-align:left;max-width:440px;"></div>
+      <div style="font-size:13px;">Enter your initials to confirm:</div>
+      <input id="prompt-initials" type="text" style="margin:6px 0;padding:4px;font-size:13px;width:140px;" /><br/>
+      <button class="continue-btn" id="prompt-signoff-btn">Sign Off</button>
+    </div>
+  </div>
+
+  <!-- Plan Select Screen -->
+  <div id="screen-plan" class="screen">
+    <div class="outer-box">
+      <div id="plan-title" style="font-size:16px;font-weight:bold;margin-bottom:10px;"></div>
+      <div style="font-size:13px;font-weight:bold;margin-bottom:4px;">Plans</div>
+      <div class="inner-groove" id="plan-list"></div>
+      <button class="continue-btn" id="plan-load-btn">Load plan</button>
+    </div>
+  </div>
+
+  <!-- Beam-On Screen -->
+  <div id="screen-beamon" class="screen">
+    <div id="screen-wrap">
+      <div id="main-col">
+        <!-- Treatment Monitor -->
+        <div class="block-box">
+          <fieldset class="lf">
+            <legend>Treatment Monitor</legend>
+            <div class="monitor-body">
+              <div class="left-col">
+                <div style="flex:1;display:flex;flex-direction:column;">
+                  <div class="sec-title">Beam Select</div>
+                  <div class="inner-groove" id="beam-select-list" style="flex:1;"></div>
+                </div>
+                <div>
+                  <div class="sec-title">Interlocks</div>
+                  <div class="inner-groove" id="interlock-list"></div>
+                </div>
+              </div>
+
+              <div class="right-col">
+                <div class="top-row">
+                  <div class="top-card">
+                    <div class="sec-title">Patient Information</div>
+                    <div class="inner-groove">
+                      <div class="info-line" id="info-name"></div>
+                      <div class="info-line" id="info-dob"></div>
+                      <div class="info-line" id="info-hosp"></div>
+                    </div>
+                  </div>
+                  <div class="top-card">
+                    <div class="sec-title">Treatment Session</div>
+                    <div class="inner-groove sess-grid">
+                      <span>Fraction:</span><span class="sess-val" id="sess-frac"></span>
+                      <span>Dose / Fraction:</span><span class="sess-val" id="sess-dose"></span>
+                      <span>Total Dose:</span><span class="sess-val" id="sess-total"></span>
+                    </div>
+                  </div>
+                  <div class="mlc-wrap">
+                    <div class="sec-title" style="text-align:center;">MLC Shape</div>
+                    <div class="mlc-border">
+                      <canvas id="mlc-canvas" width="148" height="116"></canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="center-box">
+                  <div class="sec-title" style="text-align:center;">Beam Data</div>
+                  <div class="inner-groove bd-grid">
+                    <span class="bd-lbl">MU:</span><span class="sunken" id="bd-mu"></span>
+                    <span class="bd-lbl">Type:</span><span class="sunken" id="bd-type"></span>
+                    <span class="bd-lbl">Energy:</span><span class="sunken" id="bd-energy"></span>
+                    <span class="bd-lbl">Collimator:</span><span class="sunken" id="bd-coll"></span>
+                    <span class="bd-lbl">Gantry:</span><span class="sunken" id="bd-gantry"></span>
+                    <span class="bd-lbl">Bolus:</span><span class="sunken" id="bd-bolus"></span>
+                    <span class="bd-lbl">MLCs:</span><span class="sunken" id="bd-mlcs"></span>
+                    <span class="bd-lbl">Accessory:</span><span class="sunken" id="bd-acc"></span>
+                  </div>
+                </div>
+
+                <div class="mu-sec">
+                  <div style="font-size:12px;font-weight:bold;">MU Progress</div>
+                  <canvas id="mu-canvas" width="320" height="24"></canvas>
+                  <div id="dose-rate-label">Dose Rate: 0 MU/min</div>
+                  <div id="rad-warning"></div>
+                </div>
+
+                <div>
+                  <div class="tables-row">
+                    <div class="geom-table-box">
+                      <div class="sec-title">Couch Position</div>
+                      <div class="inner-groove geom-grid couch-grid" id="couch-grid">
+                        <span></span><span class="ghdr">Plan</span><span class="ghdr">Actual</span>
+                        <span class="gkey">Rotation:</span><span class="sunken" id="cp-Rotation"></span><span class="sunken" id="ca-Rotation"></span>
+                        <span class="gkey">Vert:</span><span class="sunken" id="cp-Vert"></span><span class="sunken" id="ca-Vert"></span>
+                        <span class="gkey">Long:</span><span class="sunken" id="cp-Long"></span><span class="sunken" id="ca-Long"></span>
+                        <span class="gkey">Lat:</span><span class="sunken" id="cp-Lat"></span><span class="sunken" id="ca-Lat"></span>
+                        <span class="gkey">Tolerance:</span>
+                        <div class="tol-wrap">
+                          <div id="tol-btn">Pelvis ▾</div>
+                          <div id="tol-menu"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="geom-table-box">
+                      <div class="sec-title">Gantry Geometry</div>
+                      <div class="inner-groove geom-grid gantry-grid">
+                        <span></span><span class="ghdr">Plan</span><span class="ghdr">Actual</span>
+                        <span class="gkey">Coll:</span><span class="sunken" id="gp-Coll"></span><span class="sunken" id="ga-Coll"></span>
+                        <span class="gkey">Y1:</span><span class="sunken" id="gp-Y1"></span><span class="sunken" id="ga-Y1"></span>
+                        <span class="gkey">Y2:</span><span class="sunken" id="gp-Y2"></span><span class="sunken" id="ga-Y2"></span>
+                        <span class="gkey">X1:</span><span class="sunken" id="gp-X1"></span><span class="sunken" id="ga-X1"></span>
+                        <span class="gkey">X2:</span><span class="sunken" id="gp-X2"></span><span class="sunken" id="ga-X2"></span>
+                        <span class="gkey">Ang:</span><span class="sunken" id="gp-Ang"></span><span class="sunken" id="ga-Ang"></span>
+                      </div>
+                    </div>
+
+                    <div class="tk-btn" id="btn-close-plan" style="width:105px;padding:3px 4px;font-size:12px;">Close Plan</div>
+                  </div>
+                  <div id="tol-warning"></div>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Console -->
+        <div class="block-box">
+          <fieldset class="lf">
+            <legend>Console</legend>
+            <div class="console-deck">
+              <div class="c-col">
+                <div class="c-hdr">IMAGER</div>
+                <div class="c-btn" id="btn-retract-imager" style="width:116px;">Retract Imager</div>
+                <div class="c-btn" id="btn-deploy-imager" style="width:116px;">Deploy Imager</div>
+              </div>
+              <div class="v-div"></div>
+              <div class="c-col">
+                <div class="c-hdr">MOTION ENABLE</div>
+                <div class="c-btn" id="btn-drive-cw">⟳  Drive CW</div>
+                <div class="c-btn" id="btn-drive-ccw">⟲  Drive CCW</div>
+              </div>
+              <div class="v-div"></div>
+              <div class="c-col" style="flex:0 0 auto;">
+                <div class="c-hdr">KEYSWITCH</div>
+                <canvas id="keyswitch-canvas" width="86" height="74"></canvas>
+              </div>
+              <div class="v-div"></div>
+              <div class="c-col">
+                <div class="c-hdr">BEAM CONTROL</div>
+                <div class="c-btn" id="btn-beam-on" style="width:100px;">▶  Beam On</div>
+                <div class="c-btn" id="btn-pause" style="width:100px;">⏸  Pause</div>
+              </div>
+              <div class="v-div"></div>
+              <div class="c-col">
+                <div class="c-hdr">COUCH</div>
+                <div class="c-btn" id="btn-couch-centre">Couch Centre</div>
+                <div class="c-btn" id="btn-couch-restore">Couch Restore</div>
+              </div>
+              <div class="v-div"></div>
+              <div class="c-col" style="flex:0 0 auto;">
+                <div class="c-btn estop" id="btn-estop" style="width:104px;">EMERGENCY<br/>STOP</div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <!-- Always-visible CCTV panel -->
+      <div class="block-box" style="text-align:center;">
+        <div style="font-size:12px;font-weight:bold;margin-bottom:4px;">CCTV</div>
+        <canvas id="camera-canvas" width="250" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-inner" id="modal-body"></div>
+    </div>
+  </div>
+<script>
+const PATIENTS = {
+  "John Smith":  { gender: "male",   DOB: "20/02/1958", hosp: "A123BCD" },
+  "Jane Doe":    { gender: "female", DOB: "19/08/1970", hosp: "X456YZE" },
+  "Alice Brown": { gender: "female", DOB: "01/01/1980", hosp: "B001AAA" },
+  "Bob Green":   { gender: "male",   DOB: "15/03/1965", hosp: "B002BBB" },
+  "Carol White": { gender: "female", DOB: "12/12/1990", hosp: "B003CCC" },
+  "David Black": { gender: "male",   DOB: "22/07/1975", hosp: "B004DDD" },
+  "Eva Blue":    { gender: "female", DOB: "30/05/1985", hosp: "B005EEE" },
+  "Orla Grey":   { gender: "female", DOB: "10/10/1968", hosp: "B006FFF" },
+  "Grace Pink":  { gender: "female", DOB: "08/08/1992", hosp: "B007GGG" },
+  "Henry Orange":{ gender: "male",   DOB: "25/09/1978", hosp: "B008HHH" }
+};
+
+const PATIENT_PLANS = {
+  "John Smith": {
+    "Prostate": {
+      "Fractions": 38, "Dose per fraction": 2.0,
+      "ARC1": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 200, "Gantry Angle": "179-181", "Field Size": "10 x 10 cm", "Collimator": "330" },
+      "ARC2": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 220, "Gantry Angle": "181-179", "Field Size": "10 x 10 cm", "Collimator": "30" }
+    }
+  },
+  "Jane Doe": {
+    "Left Lung": {
+      "Fractions": 30, "Dose per fraction": 2.0,
+      "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 180, "Gantry Angle": "179-181", "Field Size": "10 x 10 cm", "Collimator": "330" },
+      "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 200, "Gantry Angle": "181-179", "Field Size": "10 x 8 cm",  "Collimator": "330" }
+    }
+  },
+  "Alice Brown": {
+    "Head and Neck": {
+      "Fractions": 35, "Dose per fraction": 2.0,
+      "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "179-181", "Field Size": "12 x 12 cm", "Collimator": "330" },
+      "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "181-179", "Field Size": "12 x 12 cm", "Collimator": "30" }
+    }
+  },
+  "Bob Green": {
+    "Right Lung": {
+      "Fractions": 30, "Dose per fraction": 2.0,
+      "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 190, "Gantry Angle": "181-0", "Field Size": "11 x 11 cm", "Collimator": "330" },
+      "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "0-181", "Field Size": "11 x 11 cm", "Collimator": "330" }
+    }
+  },
+  "Carol White": {
+    "Larynx": {
+      "Fractions": 30, "Dose per fraction": 2.0,
+      "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 205, "Gantry Angle": "181-179", "Field Size": "10 x 9 cm", "Collimator": "330" },
+      "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 225, "Gantry Angle": "179-181", "Field Size": "10 x 9 cm", "Collimator": "330" }
+    }
+  },
+  "David Black": {
+    "Prostate and nodes": {
+      "Fractions": 38, "Dose per fraction": 2.0,
+      "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 195, "Gantry Angle": "179-181", "Field Size": "9 x 10 cm", "Collimator": "330" },
+      "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 215, "Gantry Angle": "181-179", "Field Size": "9 x 10 cm", "Collimator": "330" }
+    }
+  },
+  "Eva Blue": {
+    "Endometrium": {
+      "Fractions": 25, "Dose per fraction": 2.0,
+      "RT MED TANG": { "Beam Type": "STATIC", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 200, "Gantry Angle": "52",  "Field Size": "10 x 10 cm", "Collimator": "330" },
+      "RT LAT TANG": { "Beam Type": "STATIC", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 220, "Gantry Angle": "232", "Field Size": "10 x 10 cm", "Collimator": "330" }
+    }
+  },
+  "Orla Grey": {
+    "Right Breast": {
+      "Fractions": 15, "Dose per fraction": 1.667,
+      "RT MED TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "308", "Field Size": "11 x 10 cm", "Collimator": "15" },
+      "RT LAT TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "128", "Field Size": "11 x 10 cm", "Collimator": "15" }
+    }
+  },
+  "Grace Pink": {
+    "Right Breast": {
+      "Fractions": 15, "Dose per fraction": 1.667,
+      "RT MED TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "308", "Field Size": "11 x 10 cm", "Collimator": "15" },
+      "RT LAT TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "128", "Field Size": "11 x 10 cm", "Collimator": "15" }
+    }
+  },
+  "Henry Orange": {
+    "Nose Electron": {
+      "Fractions": 10, "Dose per fraction": 4.0,
+      "ELECTRON": { "Beam Type": "Static", "Beam Energy": "9 MeV", "Monitor Units": 200, "Gantry Angle": "0", "Field Size": "6 x 6 cm", "Collimator": "0" }
+    }
+  }
+};
+
+const PATIENT_COUCH = {
+  "John Smith":  { Plan:{Rotation:0, Vert:0, Long:140, Lat:0},       Actual:{Rotation:0.0, Vert:0.2, Long:140.8, Lat:-0.2} },
+  "Jane Doe":    { Plan:{Rotation:0, Vert:-7, Long:120, Lat:0},      Actual:{Rotation:0.0, Vert:-6.7, Long:120.2, Lat:0.0} },
+  "Alice Brown": { Plan:{Rotation:-1, Vert:2, Long:141, Lat:-0.5},   Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:-0.2} },
+  "Bob Green":   { Plan:{Rotation:0.1, Vert:-12, Long:108, Lat:7.3}, Actual:{Rotation:0.0, Vert:-12.2, Long:108.2, Lat:7.2} },
+  "Carol White": { Plan:{Rotation:0.0, Vert:-8.1, Long:112, Lat:-0.3}, Actual:{Rotation:0.0, Vert:-8.2, Long:111.2, Lat:-0.2} },
+  "David Black": { Plan:{Rotation:0.2, Vert:-1.5, Long:140.5, Lat:0.2}, Actual:{Rotation:0.0, Vert:-2.2, Long:140.2, Lat:-0.2} },
+  "Eva Blue":    { Plan:{Rotation:-0.5, Vert:1.5, Long:140.5, Lat:-0.2}, Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:-0.2} },
+  "Orla Grey":   { Plan:{Rotation:0.0, Vert:0.8, Long:138.8, Lat:13.1}, Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:14.0} },
+  "Grace Pink":  { Plan:{Rotation:0.0, Vert:0.8, Long:140.4, Lat:13.1}, Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:14.0} },
+  "Henry Orange":{ Plan:{Rotation:0.0, Vert:2.0, Long:110.0, Lat:0.0}, Actual:{Rotation:0.0, Vert:2.2, Long:110.3, Lat:0.1} }
+};
+
+const PATIENT_FRACTIONS = {
+  "John Smith": 32, "Jane Doe": 10, "Alice Brown": 33, "Bob Green": 22,
+  "Carol White": 17, "David Black": 33, "Eva Blue": 8, "Frank Grey": 16,
+  "Grace Pink": 15, "Henry Orange": 5
+};
+
+const PATIENT_PROMPTS = {
+  "Alice Brown": "New appointment time for Friday-15:00"
+};
+
+const TOLERANCE_TABLES = {
+  "Pelvis":      { Rotation: 0.3, Long: 1.0, Lat: 1.0, Vert: 1.0 },
+  "Thorax":      { Rotation: 0.3, Long: 1.0, Lat: 1.0, Vert: 1.0 },
+  "Head & Neck": { Rotation: 0.0, Long: 0.5, Lat: 0.5, Vert: 0.5 },
+  "Palliative":  { Rotation: 2.0, Long: 1.0, Lat: 1.0, Vert: 1.0 },
+  "Electron":    { Rotation: 1.0, Long: 0.5, Lat: 0.5, Vert: 0.5 }
+};
+
+const GANTRY_PLAN = { Coll: 350, Y1: -5, Y2: 5, X1: -5, X2: 5 };
+const DOSE_RATE = 600;
+
+// --- State ---
+let selectedMode = "";
+let selectedPatientRadio = "";
+let selectedPlanRadio = "";
+let selectedPatient = null;
+let selectedPlanType = null;
+let PLAN = null;
+let selectedBeam = null;
+let beamStates = {};
+let currentMu = {};
+let activeBeam = null;
+let muTimer = null;
+
+let interlocks = { "Imager Retracted": false, "Door Closed": false, "Keyswitch": false };
+let imagerRetracting = false;
+let imagerDeploying = false;
+let imagerPos = 0.0;
+let imagerJobId = null;
+
+let toleranceInterlock = false;
+let toleranceOverride = false;
+let collisionInterlock = false;
+let bolusConfirmed = false;
+let TOLERANCE = {};
+let selectedTolSite = "Pelvis";
+
+let radFlashState = false;
+let radFlashTimer = null;
+
+let driving = false;
+let driveDirection = null;
+let driveTimer = null;
+
+let GANTRY_ACTUAL_ANGLE = 0.0;
+let GANTRY_ACTUAL_COLL = 0.0;
+let keyswitchAngle = 0.0;
+let keyswitchTimer = null;
+
+let COUCH_PLAN = null;
+let COUCH_ACTUAL = null;
+let couchSavedActual = null;
+let couchMoving = false;
+let couchMoveJobId = null;
+
+const SESSION_LOG = [];
+const DELIVERED_MU = {};
+
+// --- Angle & Helper Functions ---
+const normDeg = a => ((a % 360) + 360) % 360;
+const cwAdvance = (a, step) => normDeg(a + step);
+const ccwAdvance = (a, step) => normDeg(a - step);
+const cwDistance = (a, b) => ((b - a) % 360 + 360) % 360;
+const ccwDistance = (a, b) => ((a - b) % 360 + 360) % 360;
+const angleDiffDeg = (a, b) => Math.min(cwDistance(a, b), ccwDistance(a, b));
+
+function crosses180(dir, curAngle, nextAngle) {
+  const cur = normDeg(curAngle);
+  const nxt = normDeg(nextAngle);
+  if (dir === "CW" && cur < 180 && (nxt >= 180 || nxt < cur)) return true;
+  if (dir === "CCW" && cur > 180 && (nxt <= 180 || nxt > cur)) return true;
+  return false;
+}
+
+function logEvent(msg) {
+  const d = new Date();
+  SESSION_LOG.push(`${d.toISOString()} - ${msg}`);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.remove("open");
+  document.getElementById("modal-body").innerHTML = "";
+}
+
+function showAlert(title, message) {
+  const body = document.getElementById("modal-body");
+  body.innerHTML = `
+    <div style="font-size:15px;font-weight:bold;margin-bottom:10px;">${title}</div>
+    <div style="font-size:13px;white-space:pre-line;">${message}</div>
+    <div class="modal-actions">
+      <button class="tk-btn" id="modal-ok-btn" style="width:90px;">OK</button>
+    </div>
+  `;
+  document.getElementById("modal-backdrop").classList.add("open");
+  document.getElementById("modal-ok-btn").onclick = closeModal;
+}
+
+// --- Home Screen ---
+function buildHomeScreen() {
+  const box = document.getElementById("home-mode-list");
+  box.innerHTML = "";
+  selectedMode = "";
+  ["Treatment Delivery", "Daily QA"].forEach(mode => {
+    const btn = document.createElement("div");
+    btn.className = "radio-btn";
+    btn.textContent = mode;
+    btn.onclick = () => {
+      selectedMode = mode;
+      box.querySelectorAll(".radio-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    };
+    box.appendChild(btn);
+  });
+}
+
+document.getElementById("home-continue-btn").onclick = () => {
+  if (!selectedMode) return showAlert("No selection", "Please select a mode first.");
+  if (selectedMode === "Treatment Delivery") {
+    showScreen("screen-patient");
+  } else {
+    showAlert("Daily QA", "Morning Run-Up Complete.\n\nAll daily QA checks have been completed and cleared for treatment, thank you for checking.");
+  }
+};
+
+// --- Patient Screen ---
+function buildPatientScreen() {
+  const box = document.getElementById("patient-list");
+  box.innerHTML = "";
+  Object.keys(PATIENTS).forEach((name, idx) => {
+    const btn = document.createElement("div");
+    btn.className = "radio-btn";
+    btn.textContent = `${idx + 1}. ${name}`;
+    btn.dataset.val = name;
+    btn.onclick = () => {
+      selectedPatientRadio = name;
+      box.querySelectorAll(".radio-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    };
+    box.appendChild(btn);
+  });
+}
+
+document.getElementById("patient-continue-btn").onclick = () => {
+  if (!selectedPatientRadio) return showAlert("No selection", "Please select a patient first.");
+  selectedPatient = selectedPatientRadio;
+  COUCH_PLAN = PATIENT_COUCH[selectedPatient].Plan;
+  COUCH_ACTUAL = { ...PATIENT_COUCH[selectedPatient].Actual };
+  couchSavedActual = null;
+  if (!DELIVERED_MU[selectedPatient]) DELIVERED_MU[selectedPatient] = {};
+  logEvent(`Patient selected: ${selectedPatient}`);
+  showPromptScreen(selectedPatient);
+};
+
+// --- Prompt Screen ---
+function showPromptScreen(name) {
+  const text = PATIENT_PROMPTS[name];
+  if (!text) return buildPlanSelectScreen();
+  document.getElementById("prompt-title").textContent = `Patient Prompt-${name}`;
+  document.getElementById("prompt-text").textContent = text;
+  document.getElementById("prompt-initials").value = "";
+  showScreen("screen-prompt");
+}
+
+document.getElementById("prompt-signoff-btn").onclick = () => {
+  const init = document.getElementById("prompt-initials").value.trim();
+  if (!init) return showAlert("Sign Off Required", "Please enter your initials to confirm.");
+  logEvent(`Prompt signed off for ${selectedPatient} by ${init}`);
+  buildPlanSelectScreen();
+};
+
+// --- Plan Select Screen ---
+function buildPlanSelectScreen() {
+  document.getElementById("plan-title").textContent = `Patient: ${selectedPatient}-Please select plan`;
+  const box = document.getElementById("plan-list");
+  box.innerHTML = "";
+  selectedPlanRadio = "";
+  const plans = PATIENT_PLANS[selectedPatient] || {};
+  Object.keys(plans).forEach(pName => {
+    const btn = document.createElement("div");
+    btn.className = "radio-btn";
+    btn.textContent = pName;
+    btn.onclick = () => {
+      selectedPlanRadio = pName;
+      box.querySelectorAll(".radio-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    };
+    box.appendChild(btn);
+  });
+  showScreen("screen-plan");
+}
+
+document.getElementById("plan-load-btn").onclick = () => loadPlan(selectedPlanRadio);
+
+// --- Load Plan ---
+function loadPlan(planType) {
+  if (!planType) return showAlert("No selection", "Please select a plan first.");
+
+  if (imagerJobId) { clearTimeout(imagerJobId); imagerJobId = null; }
+  stopCouchMove();
+  stopDrive();
+  clearTimeout(muTimer);
+  clearTimeout(radFlashTimer);
+
+  imagerRetracting = false;
+  imagerDeploying = false;
+
+  for (const k of Object.keys(interlocks)) interlocks[k] = (k === "Door Closed");
+  keyswitchAngle = 0.0;
+  toleranceOverride = false;
+  toleranceInterlock = false;
+  bolusConfirmed = false;
+  selectedPlanType = planType;
+  GANTRY_ACTUAL_ANGLE = (selectedPatient === "Bob Green") ? 179.0 : 0.0;
+
+  const pData = PATIENT_PLANS[selectedPatient][planType];
+  const fractions = pData["Fractions"] || 1;
+  const dosePerFx = pData["Dose per fraction"] || 0.0;
+
+  PLAN = {};
+  for (const [k, v] of Object.entries(pData)) {
+    if (k !== "Fractions" && k !== "Dose per fraction") {
+      PLAN[k] = { ...v };
+    }
+  }
+
+  if (!["Orla Grey", "Grace Pink", "Henry Orange"].includes(selectedPatient)) {
+    PLAN["CBCT"] = { "Beam Type": "Imaging", "Beam Energy": "kV", "Monitor Units": 0, "Gantry Angle": "0" };
+  }
+
+  const hasImaging = Object.values(PLAN).some(d => d["Beam Type"] === "Imaging");
+  interlocks["Imager Retracted"] = !hasImaging;
+  imagerPos = interlocks["Imager Retracted"] ? 1.0 : 0.0;
+
+  PLAN["Fractions"] = fractions;
+  PLAN["Dose per fraction"] = dosePerFx;
+
+  beamStates = {};
+  currentMu = {};
+  for (const b of Object.keys(PLAN)) {
+    if (b === "Fractions" || b === "Dose per fraction") continue;
+    beamStates[b] = (b === "CBCT") ? "complete" : "idle";
+    currentMu[b] = 0;
+  }
+  activeBeam = null;
+
+  selectedBeam = Object.keys(PLAN).find(b => b !== "Fractions" && b !== "Dose per fraction") || null;
+
+  for (const b of Object.keys(PLAN)) {
+    if (b === "Fractions" || b === "Dose per fraction") continue;
+    const bd = PLAN[b];
+    const bt = bd["Beam Type"] || "VMAT";
+    if (bt === "VMAT") {
+      const parts = String(bd["Gantry Angle"] || "0-0").split("-");
+      const start = parseFloat(parts[0]) || 0;
+      const end = parts.length > 1 ? (parseFloat(parts[1]) || 0) : start;
+      const dir = (bd["Direction"] || (b.toUpperCase().includes("ARC1") ? "CW" : "CCW")).toUpperCase();
+      let wrapAllowed = false;
+      if (dir === "CW" && start >= 177 && start <= 181) wrapAllowed = true;
+      if (dir === "CCW" && start >= 179 && start <= 183) wrapAllowed = true;
+      const span = (dir === "CW") ? cwDistance(start, end) : ccwDistance(start, end);
+      const muCount = Math.max(1, parseInt(bd["Monitor Units"] || 1, 10));
+      bd.ga_start = normDeg(start);
+      bd.ga_end = normDeg(end);
+      bd.deg_per_mu = Math.max(0.01, span / muCount);
+      bd.Direction = dir;
+      bd.wrap_allowed = wrapAllowed;
+    } else {
+      bd.ga_start = normDeg(parseFloat(bd["Gantry Angle"]) || 0);
+    }
+  }
+
+  if (!DELIVERED_MU[selectedPatient][selectedPlanType]) {
+    DELIVERED_MU[selectedPatient][selectedPlanType] = {};
+    for (const b of Object.keys(PLAN)) {
+      if (b !== "Fractions" && b !== "Dose per fraction") DELIVERED_MU[selectedPatient][selectedPlanType][b] = 0;
+    }
+  }
+
+  logEvent(`Plan loaded: ${selectedPlanType} for ${selectedPatient}`);
+  buildBeamOnScreen();
+  updatePlanParams();
+}
+
+// --- Beam-On Screen Setup ---
+function buildBeamOnScreen() {
+  showScreen("screen-beamon");
+
+  // Beam Select
+  const bsList = document.getElementById("beam-select-list");
+  bsList.innerHTML = "";
+  for (const b of Object.keys(PLAN)) {
+    if (b === "Fractions" || b === "Dose per fraction") continue;
+    const row = document.createElement("div");
+    row.className = "beam-row";
+    const btn = document.createElement("div");
+    btn.className = "beam-btn" + (b === selectedBeam ? " selected" : "");
+    btn.textContent = b;
+    btn.dataset.beam = b;
+    btn.onclick = () => {
+      selectedBeam = b;
+      bsList.querySelectorAll(".beam-btn").forEach(el => el.classList.toggle("selected", el.dataset.beam === b));
+      updatePlanParams();
+    };
+    const tick = document.createElement("span");
+    tick.className = "beam-tick";
+    tick.id = `tick-${b}`;
+    tick.textContent = (beamStates[b] === "complete") ? "✓" : "";
+    row.appendChild(btn);
+    row.appendChild(tick);
+    bsList.appendChild(row);
+  }
+
+  // Interlocks
+  const ilList = document.getElementById("interlock-list");
+  ilList.innerHTML = "";
+  for (const name of Object.keys(interlocks)) {
+    const pill = document.createElement("div");
+    pill.id = `il-${name.replace(/\s+/g, "-")}`;
+    pill.className = "interlock-pill" + (name !== "Imager Retracted" ? " clickable" : "");
+    if (name !== "Imager Retracted") pill.onclick = () => toggleInterlock(name);
+    ilList.appendChild(pill);
+  }
+
+  // Patient Info & Session
+  const p = PATIENTS[selectedPatient];
+  document.getElementById("info-name").textContent = `Name: ${selectedPatient}`;
+  document.getElementById("info-dob").textContent = `D.O.B: ${p.DOB}`;
+  document.getElementById("info-hosp").textContent = `Hospital No: ${p.hosp}`;
+
+  const fxTot = PLAN["Fractions"];
+  const doseFx = PLAN["Dose per fraction"];
+  const patFx = PATIENT_FRACTIONS[selectedPatient] ?? "N/A";
+  document.getElementById("sess-frac").textContent = `${patFx} / ${fxTot}`;
+  document.getElementById("sess-dose").textContent = `${doseFx} Gy`;
+  const totDose = (typeof fxTot === "number" && typeof doseFx === "number") ? `${(fxTot * doseFx).toFixed(1)} Gy` : "N/A";
+  document.getElementById("sess-total").textContent = totDose;
+
+  // Couch Table
+  for (const k of ["Rotation", "Vert", "Long", "Lat"]) {
+    document.getElementById(`cp-${k}`).textContent = COUCH_PLAN[k];
+    document.getElementById(`ca-${k}`).textContent = COUCH_ACTUAL[k];
+  }
+
+  // Tolerance Menu
+  selectedTolSite = Object.keys(TOLERANCE_TABLES)[0];
+  document.getElementById("tol-btn").textContent = `${selectedTolSite} ▾`;
+  const tolMenu = document.getElementById("tol-menu");
+  tolMenu.innerHTML = "";
+  Object.keys(TOLERANCE_TABLES).forEach(site => {
+    const item = document.createElement("div");
+    item.className = "tol-item";
+    item.textContent = site;
+    item.onclick = (e) => {
+      e.stopPropagation();
+      selectedTolSite = site;
+      document.getElementById("tol-btn").textContent = `${site} ▾`;
+      tolMenu.classList.remove("open");
+      updatePlanParams();
+    };
+    tolMenu.appendChild(item);
+  });
+  document.getElementById("tol-warning").style.display = "none";
+
+  // Gantry Jaws
+  for (const k of ["Y1", "Y2", "X1", "X2"]) {
+    document.getElementById(`gp-${k}`).textContent = GANTRY_PLAN[k];
+    document.getElementById(`ga-${k}`).textContent = GANTRY_PLAN[k];
+  }
+
+  drawMlc();
+  drawKeyswitch();
+  drawRoomCamera();
+}
+
+// --- Updates & Drawing ---
+function updatePlanParams() {
+  if (!selectedBeam) return;
+  interlocks["Keyswitch"] = false;
+  updateInterlockLabels();
+
+  const b = PLAN[selectedBeam];
+  const coll = b["Collimator"] ?? "15";
+  GANTRY_ACTUAL_COLL = parseFloat(coll);
+  document.getElementById("gp-Coll").textContent = coll;
+  document.getElementById("ga-Coll").textContent = coll;
+
+  drawProgress(selectedBeam);
+  drawMlc();
+  updateDoseRateDisplay();
+  updateBeamInfo();
+  updateGantryActualLabel();
+  updatePlanTolerance(selectedTolSite);
+  updateBeamOnButton();
+}
+
+function updateBeamInfo() {
+  const b = PLAN[selectedBeam];
+  const btype = b["Beam Type"] || "VMAT";
+  const coll = b["Collimator"] ?? "15";
+  document.getElementById("bd-mu").textContent = b["Monitor Units"];
+  document.getElementById("bd-energy").textContent = b["Beam Energy"] || "N/A";
+  document.getElementById("bd-type").textContent = btype;
+  document.getElementById("bd-coll").textContent = `${coll}°`;
+  document.getElementById("bd-gantry").textContent =
+    btype === "VMAT" ? `${Math.round(b.ga_start)}° → ${Math.round(b.ga_end)}°` : `${b["Gantry Angle"] ?? "N/A"}°`;
+  document.getElementById("bd-mlcs").textContent =
+    btype === "VMAT" ? "Dynamic" : (btype === "Imaging" ? "Open" : "Shaped");
+  document.getElementById("bd-bolus").textContent = selectedPatient === "Grace Pink" ? "10 mm Superflab" : "N/A";
+  document.getElementById("bd-acc").textContent = selectedPatient === "Henry Orange" ? "10 x 10 Applicator" : "None";
+}
+
+function drawMlc() {
+  const cvs = document.getElementById("mlc-canvas");
+  if (!cvs) return;
+  const ctx = cvs.getContext("2d");
+  const w = 148, h = 116, cx = w / 2;
+  ctx.fillStyle = "#EDEDED";
+  ctx.fillRect(0, 0, w, h);
+
+  const bd = PLAN && selectedBeam ? PLAN[selectedBeam] : {};
+  const isVmat = (bd["Beam Type"] || "VMAT") === "VMAT";
+  let phase = 0;
+  if (isVmat) {
+    const tot = Math.max(1, parseInt(bd["Monitor Units"] || 1, 10));
+    const now = currentMu[selectedBeam] || 0;
+    phase = (now / tot) * Math.PI * 4 + (selectedBeam.includes("1") ? 0 : 1.6);
+  }
+
+  const offsets = [22, 29, 36, 43, 49, 54, 58, 60, 60, 58, 54, 49, 43, 36, 29, 22];
+  const n = offsets.length;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#000000";
+
+  for (let i = 0; i < n; i++) {
+    const y1 = Math.round(i * (h / n));
+    const y2 = Math.round((i + 1) * (h / n));
+    let lx, rx;
+    if (isVmat) {
+      const modL = 18 * Math.sin(phase + i * 0.45);
+      const modR = 18 * Math.cos(phase * 0.9 - i * 0.35);
+      lx = Math.max(8, Math.min(w - 20, cx - offsets[i] + modL));
+      rx = Math.min(w - 8, Math.max(lx + 8, cx + offsets[i] + modR));
+    } else {
+      lx = cx - offsets[i];
+      rx = cx + offsets[i];
+    }
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, y1, lx, y2 - y1);
+    ctx.strokeRect(0, y1, lx, y2 - y1);
+    ctx.fillRect(rx, y1, w - rx, y2 - y1);
+    ctx.strokeRect(rx, y1, w - rx, y2 - y1);
+  }
+}
+
+function drawProgress(beam) {
+  const cvs = document.getElementById("mu-canvas");
+  const ctx = cvs.getContext("2d");
+  const w = 320, h = 24;
+  const mu = currentMu[beam] || 0;
+  const maxMu = PLAN[beam]["Monitor Units"] || 0;
+  const frac = maxMu > 0 ? mu / maxMu : 0;
+
+  ctx.fillStyle = "#d9d9d9";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#0000FF";
+  ctx.fillRect(0, 0, frac * w, h);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 12px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${mu} / ${maxMu} MU`, w / 2, h / 2);
+}
+
+function drawKeyswitch() {
+  const cvs = document.getElementById("keyswitch-canvas");
+  if (!cvs) return;
+  const ctx = cvs.getContext("2d");
+  ctx.clearRect(0, 0, 86, 74);
+
+  const isOn = interlocks["Keyswitch"];
+  const cx = 40, cy = 44;
+
+  ctx.font = "bold 9px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = isOn ? "#6B7280" : "#B91C1C";
+  ctx.fillText("OFF", cx, 8);
+
+  ctx.beginPath();
+  ctx.arc(cx, 18, 3, 0, Math.PI * 2);
+  ctx.fillStyle = isOn ? "#9CA3AF" : "#EF4444";
+  ctx.fill();
+  ctx.strokeStyle = "#4B5563";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = isOn ? "#15803D" : "#6B7280";
+  ctx.fillText("ON", 73, 22);
+
+  ctx.beginPath();
+  ctx.arc(64, 30, 3, 0, Math.PI * 2);
+  ctx.fillStyle = isOn ? "#22C55E" : "#9CA3AF";
+  ctx.fill();
+  ctx.stroke();
+
+  // Bezel & cylinder
+  ctx.beginPath();
+  ctx.arc(cx, cy, 21, 0, Math.PI * 2);
+  ctx.fillStyle = "#CBD5E1";
+  ctx.fill();
+  ctx.strokeStyle = "#64748B";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+  ctx.fillStyle = "#1F2937";
+  ctx.fill();
+  ctx.strokeStyle = "#4B5563";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Key
+  const rad = keyswitchAngle * Math.PI / 180;
+  const ux = Math.sin(rad), uy = -Math.cos(rad);
+  const vx = Math.cos(rad), vy = Math.sin(rad);
+  const pt = (a, p) => [cx + a * ux + p * vx, cy + a * uy + p * vy];
+
+  const pts = [pt(17,-4.5), pt(17,4.5), pt(6,2.8), pt(-14,2.8), pt(-14,-2.8), pt(6,-2.8)];
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  ctx.fillStyle = "#F3F4F6";
+  ctx.fill();
+  ctx.strokeStyle = "#111827";
+  ctx.stroke();
+
+  const p1 = pt(-11, 0), p2 = pt(14, 0);
+  ctx.beginPath();
+  ctx.moveTo(p1[0], p1[1]);
+  ctx.lineTo(p2[0], p2[1]);
+  ctx.strokeStyle = "#6B7280";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const dot = pt(12, 0);
+  ctx.beginPath();
+  ctx.arc(dot[0], dot[1], 2, 0, Math.PI * 2);
+  ctx.fillStyle = isOn ? "#22C55E" : "#EF4444";
+  ctx.fill();
+}
+
+function animateKeyswitch(targetAngle) {
+  clearTimeout(keyswitchTimer);
+  const diff = targetAngle - keyswitchAngle;
+  if (Math.abs(diff) <= 10) {
+    keyswitchAngle = targetAngle;
+    drawKeyswitch();
+  } else {
+    keyswitchAngle += diff > 0 ? 15 : -15;
+    drawKeyswitch();
+    keyswitchTimer = setTimeout(() => animateKeyswitch(targetAngle), 20);
+  }
+}
+
+function drawRoomCamera() {
+  const cvs = document.getElementById("camera-canvas");
+  if (!cvs) return;
+  const ctx = cvs.getContext("2d");
+  ctx.clearRect(0, 0, 250, 250);
+  const cx = 125, cy = 125, rRing = 100;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, rRing, 0, Math.PI * 2);
+  ctx.strokeStyle = "#374151";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = "#9CA3AF";
+  ctx.font = "bold 9px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  [[0,"0°",0,-112],[90,"90°",112,0],[180,"180°",0,112],[270,"270°",-112,0]].forEach(([,lbl,dx,dy]) => {
+    ctx.fillText(lbl, cx + dx, cy + dy);
+  });
+
+  const lat = COUCH_ACTUAL ? parseFloat(COUCH_ACTUAL.Lat) : 0;
+  const vert = COUCH_ACTUAL ? parseFloat(COUCH_ACTUAL.Vert) : 0;
+  const bedX = cx + Math.max(-25, Math.min(25, lat * 1.7));
+  const bedY = cy + Math.max(-5.5, Math.min(7.0, -vert * 0.55));
+
+  // Patient torso + head
+  ctx.beginPath();
+  ctx.ellipse(bedX, bedY - 3, 36, 10, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#93C5FD";
+  ctx.fill();
+  ctx.strokeStyle = "#3B82F6";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(bedX, bedY - 10, 10, 8, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#BFDBFE";
+  ctx.fill();
+  ctx.stroke();
+
+  // Couch tabletop & pedestal
+  ctx.fillStyle = "#64748B";
+  ctx.fillRect(bedX - 38, bedY + 6, 76, 5);
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.strokeRect(bedX - 38, bedY + 6, 76, 5);
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(bedX - 7, bedY + 11, 14, 11);
+
+  const rad = GANTRY_ACTUAL_ANGLE * Math.PI / 180;
+  const ux = Math.sin(rad), uy = -Math.cos(rad);
+  const vx = Math.cos(rad), vy = Math.sin(rad);
+  const pt = (a, p) => [cx + a * ux + p * vx, cy + a * uy + p * vy];
+
+  // Beam cone
+  const beamRunning = Boolean(activeBeam && beamStates[activeBeam] === "on");
+  if (beamRunning) {
+    const b1 = pt(53, -6), b2 = pt(53, 6), b3 = pt(-48, 16), b4 = pt(-48, -16), cEnd = pt(-48, 0);
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b4[0], b4[1]);
+    ctx.moveTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]);
+    ctx.stroke();
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "#FEF08A";
+    ctx.beginPath();
+    ctx.moveTo((b1[0] + b2[0]) / 2, (b1[1] + b2[1]) / 2);
+    ctx.lineTo(cEnd[0], cEnd[1]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Green isocentre cross
+  ctx.strokeStyle = "#16A34A";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
+  ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
+  ctx.stroke();
+
+  // kV Imager arms
+  const armIn = 68 + (90 - 68) * imagerPos;
+  for (const side of [-1, 1]) {
+    const pOut = pt(0, side * rRing), pIn = pt(0, side * armIn);
+    ctx.strokeStyle = "#60A5FA";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pOut[0], pOut[1]); ctx.lineTo(pIn[0], pIn[1]);
+    ctx.stroke();
+    if (imagerPos < 0.95) {
+      const pad1 = pt(-7, side * armIn), pad2 = pt(7, side * armIn);
+      ctx.strokeStyle = "#93C5FD";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pad1[0], pad1[1]); ctx.lineTo(pad2[0], pad2[1]);
+      ctx.stroke();
+    }
+  }
+
+  // Gantry arm, head, snout
+  const drawPoly = (coords, fill, stroke) => {
+    ctx.beginPath();
+    ctx.moveTo(coords[0][0], coords[0][1]);
+    for (let i = 1; i < coords.length; i++) ctx.lineTo(coords[i][0], coords[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  };
+  drawPoly([pt(100,-6), pt(100,6), pt(88,6), pt(88,-6)], "#4B5563", "#9CA3AF");
+  drawPoly([pt(88,-12), pt(88,12), pt(64,11), pt(64,-11)], "#9CA3AF", "#E5E7EB");
+  drawPoly([pt(64,-8), pt(64,8), pt(53,7), pt(53,-7)], "#6B7280", "#D1D5DB");
+
+  // Overlays
+  ctx.font = "bold 9px Arial";
+  ctx.fillStyle = beamRunning ? "#EF4444" : "#22C55E";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText("● LIVE", 8, 8);
+
+  const angDisp = Math.round(GANTRY_ACTUAL_ANGLE) % 360;
+  ctx.fillStyle = "#E5E7EB";
+  ctx.textAlign = "right";
+  ctx.fillText(`Gantry: ${angDisp}°`, 242, 8);
+
+  ctx.fillStyle = "#93C5FD";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(`Couch Lat: ${lat.toFixed(1)} cm`, 8, 242);
+}
+
+// --- Logic: Interlocks, Imager, Beam, Drive, Couch ---
+function canBeam() {
+  return Object.values(interlocks).every(Boolean) && !toleranceInterlock && !collisionInterlock;
+}
+
+function isBeamReady() {
+  if (!PLAN || !selectedBeam || !PLAN[selectedBeam]) return false;
+  if (beamStates[selectedBeam] === "complete") return false;
+  if (activeBeam && activeBeam !== selectedBeam) return false;
+  if (!canBeam() || couchMoving) return false;
+  if ((currentMu[selectedBeam] || 0) === 0) {
+    const start = PLAN[selectedBeam].ga_start || 0;
+    if (angleDiffDeg(GANTRY_ACTUAL_ANGLE, start) > 1.0) return false;
+  }
+  return true;
+}
+
+function updateBeamOnButton() {
+  const btn = document.getElementById("btn-beam-on");
+  if (!btn) return;
+  btn.classList.toggle("beam-ready", isBeamReady());
+}
+
+function updateInterlockLabels() {
+  for (const name of Object.keys(interlocks)) {
+    const pill = document.getElementById(`il-${name.replace(/\s+/g, "-")}`);
+    if (!pill) continue;
+    pill.classList.remove("ready", "moving");
+    if (name === "Imager Retracted" && imagerRetracting) {
+      pill.textContent = "◌  Imager Retracting";
+      pill.classList.add("moving");
+    } else if (name === "Imager Retracted" && imagerDeploying) {
+      pill.textContent = "◌  Imager Deploying";
+      pill.classList.add("moving");
+    } else {
+      const ready = interlocks[name];
+      pill.textContent = `${ready ? "✓" : "●"}  ${name}`;
+      if (ready) pill.classList.add("ready");
+    }
+  }
+  animateKeyswitch(interlocks["Keyswitch"] ? 60.0 : 0.0);
+  updateBeamOnButton();
+  drawRoomCamera();
+}
+
+function toggleInterlock(name) {
+  if (name === "Keyswitch" && !interlocks["Keyswitch"]) {
+    const othersReady = Object.entries(interlocks).every(([k, v]) => k === "Keyswitch" || v);
+    if (!othersReady) {
+      return showAlert("Keyswitch Locked", "All other interlocks must be enabled before turning the keyswitch on.");
+    }
+  }
+  interlocks[name] = !interlocks[name];
+  updateInterlockLabels();
+  logEvent(`Interlock toggled: ${name} -> ${interlocks[name] ? "ON" : "OFF"}`);
+
+  if (activeBeam && !canBeam()) {
+    beamStates[activeBeam] = "paused";
+    clearTimeout(muTimer);
+    updateDoseRateDisplay();
+    showRadiationWarning(false);
+    updateBeamOnButton();
+  }
+}
+
+function handleRetractImager() {
+  if (imagerRetracting || imagerDeploying || interlocks["Imager Retracted"]) return;
+  imagerRetracting = true;
+  updateInterlockLabels();
+  const step = () => {
+    if (!imagerRetracting) { imagerJobId = null; return; }
+    imagerPos = Math.min(1.0, imagerPos + 0.025);
+    drawRoomCamera();
+    if (imagerPos >= 1.0) {
+      imagerJobId = null;
+      imagerRetracting = false;
+      interlocks["Imager Retracted"] = true;
+      updateInterlockLabels();
+      logEvent("Imager Retracted");
+    } else {
+      imagerJobId = setTimeout(step, 50);
+    }
+  };
+  step();
+}
+
+function handleDeployImager() {
+  if (imagerRetracting || imagerDeploying || !interlocks["Imager Retracted"]) return;
+  imagerDeploying = true;
+  updateInterlockLabels();
+  const step = () => {
+    if (!imagerDeploying) { imagerJobId = null; return; }
+    imagerPos = Math.max(0.0, imagerPos - 0.025);
+    drawRoomCamera();
+    if (imagerPos <= 0.0) {
+      imagerJobId = null;
+      imagerDeploying = false;
+      interlocks["Imager Retracted"] = false;
+      if (activeBeam && !canBeam()) {
+        beamStates[activeBeam] = "paused";
+        clearTimeout(muTimer);
+        updateDoseRateDisplay();
+        showRadiationWarning(false);
+      }
+      updateInterlockLabels();
+      logEvent("Imager Deployed");
+    } else {
+      imagerJobId = setTimeout(step, 50);
+    }
+  };
+  step();
+}
+
+function updateDoseRateDisplay() {
+  const rate = (selectedBeam && beamStates[selectedBeam] === "on") ? DOSE_RATE : 0;
+  document.getElementById("dose-rate-label").textContent = `Dose Rate: ${rate} MU/min`;
+  drawRoomCamera();
+}
+
+function showRadiationWarning(show) {
+  clearTimeout(radFlashTimer);
+  const el = document.getElementById("rad-warning");
+  if (!show) {
+    radFlashState = false;
+    el.textContent = "";
+    el.style.background = "transparent";
+    el.style.color = "inherit";
+    return;
+  }
+  const tick = () => {
+    if (!activeBeam || beamStates[activeBeam] !== "on") {
+      showRadiationWarning(false);
+      return;
+    }
+    radFlashState = !radFlashState;
+    if (radFlashState) {
+      el.textContent = "☢️ RADIATION ON";
+      el.style.background = "#DC2626";
+      el.style.color = "#FFFFFF";
+    } else {
+      el.textContent = "";
+      el.style.background = "transparent";
+    }
+    radFlashTimer = setTimeout(tick, 450);
+  };
+  radFlashState = false;
+  tick();
+}
+
+function checkCouchTolerance() {
+  const out = [];
+  for (const k of Object.keys(COUCH_PLAN)) {
+    const tol = TOLERANCE[k] ?? 0.5;
+    if (Math.abs(COUCH_PLAN[k] - COUCH_ACTUAL[k]) > tol) out.push(k);
+  }
+  return out;
+}
+
+function updatePlanTolerance(site) {
+  if (TOLERANCE_TABLES[site]) {
+    TOLERANCE = { ...TOLERANCE_TABLES[site] };
+    if (!toleranceOverride) {
+      const tw = document.getElementById("tol-warning");
+      tw.textContent = "";
+      tw.style.display = "none";
+    }
+  }
+}
+
+function requestToleranceOverride(outOfTol) {
+  const body = document.getElementById("modal-body");
+  body.innerHTML = `
+    <div style="font-size:15px;font-weight:bold;color:#DC2626;text-align:center;margin-bottom:8px;">⚠ Couch Position Out of Tolerance</div>
+    <div style="font-size:13px;text-align:center;margin-bottom:10px;">Out of tolerance:<br/><b>${outOfTol.join(", ")}</b></div>
+    <div style="text-align:center;font-size:13px;">Enter initials to override:<br/><input id="tol-init" type="text"/></div>
+    <div class="modal-actions">
+      <button class="tk-btn" id="tol-approve" style="background:#F59E0B;font-weight:bold;">Override</button>
+      <button class="tk-btn" id="tol-cancel">Cancel</button>
+    </div>
+  `;
+  document.getElementById("modal-backdrop").classList.add("open");
+  document.getElementById("tol-init").focus();
+  document.getElementById("tol-cancel").onclick = closeModal;
+  document.getElementById("tol-approve").onclick = () => {
+    const init = document.getElementById("tol-init").value.trim();
+    if (!init) return alert("Please enter your initials.");
+    toleranceOverride = true;
+    const tw = document.getElementById("tol-warning");
+    tw.textContent = `⚠ TOLERANCE OVERRIDE ACTIVE (${init})`;
+    tw.style.color = "#D97706";
+    tw.style.display = "block";
+    closeModal();
+  };
+}
+
+function showBolusPrompt() {
+  const body = document.getElementById("modal-body");
+  body.innerHTML = `
+    <div style="font-size:15px;font-weight:bold;color:#DC2626;text-align:center;margin-bottom:8px;">⚠ Bolus Required</div>
+    <div style="font-size:13px;text-align:center;margin-bottom:10px;">Please confirm that 10 mm bolus<br/>has been applied for treatment.</div>
+    <div style="text-align:center;font-size:13px;">Enter initials:<br/><input id="bolus-init" type="text"/></div>
+    <div class="modal-actions">
+      <button class="tk-btn" id="bolus-ok" style="background:#F59E0B;font-weight:bold;">Confirm</button>
+    </div>
+  `;
+  document.getElementById("modal-backdrop").classList.add("open");
+  document.getElementById("bolus-init").focus();
+  document.getElementById("bolus-ok").onclick = () => {
+    const init = document.getElementById("bolus-init").value.trim();
+    if (!init) return alert("Please enter your initials.");
+    bolusConfirmed = true;
+    logEvent(`Bolus confirmed by ${init}`);
+    closeModal();
+  };
+}
+
+function beamOn() {
+  if (selectedPatient === "Grace Pink" && !bolusConfirmed) {
+    bolusConfirmed = true;
+    return showBolusPrompt();
+  }
+  if (!selectedBeam) return;
+  if (couchMoving) return showAlert("Couch Moving", "Please wait for the couch to finish moving.");
+
+  if ((currentMu[selectedBeam] || 0) === 0) {
+    const start = PLAN[selectedBeam].ga_start || 0;
+    if (angleDiffDeg(GANTRY_ACTUAL_ANGLE, start) > 1.0) {
+      return showAlert("Beam Blocked", `Gantry not at start angle.\n\nPlanned: ${Math.round(start)}°\nActual: ${Math.round(GANTRY_ACTUAL_ANGLE)}°\n\nPlease drive gantry to the start angle.`);
+    }
+  }
+
+  const outOfTol = checkCouchTolerance();
+  if (outOfTol.length > 0 && !toleranceOverride) {
+    const tw = document.getElementById("tol-warning");
+    tw.textContent = "⚠ Couch Out of Tolerance: " + outOfTol.join(", ");
+    tw.style.color = "#DC2626";
+    tw.style.display = "block";
+    return requestToleranceOverride(outOfTol);
+  }
+  toleranceInterlock = false;
+
+  if (beamStates[selectedBeam] === "complete") return;
+  if (activeBeam && activeBeam !== selectedBeam) return showAlert("Beam Active", `${activeBeam} is running. Stop it first.`);
+  if (!canBeam()) return showAlert("Interlocks", "Interlocks not ready");
+
+  activeBeam = selectedBeam;
+  beamStates[selectedBeam] = "on";
+  updateDoseRateDisplay();
+  showRadiationWarning(true);
+  updateBeamOnButton();
+  clearTimeout(muTimer);
+  muTimer = setTimeout(updateMu, 90);
+}
+
+function pauseResume() {
+  if (!selectedBeam) return;
+  if (beamStates[selectedBeam] === "on") {
+    beamStates[selectedBeam] = "paused";
+    clearTimeout(muTimer);
+    updateDoseRateDisplay();
+    showRadiationWarning(false);
+    updateBeamOnButton();
+  } else if (beamStates[selectedBeam] === "paused") {
+    if (!canBeam()) return showAlert("Interlocks", "Interlocks not ready");
+    beamStates[selectedBeam] = "on";
+    updateDoseRateDisplay();
+    showRadiationWarning(true);
+    updateBeamOnButton();
+    clearTimeout(muTimer);
+    muTimer = setTimeout(updateMu, 90);
+  }
+}
+
+function stopBeam() {
+  if (!selectedBeam) return;
+  clearTimeout(muTimer);
+  const delivered = currentMu[selectedBeam] || 0;
+  if (selectedPatient && selectedPlanType) {
+    const rec = DELIVERED_MU[selectedPatient][selectedPlanType];
+    if (delivered > (rec[selectedBeam] || 0)) rec[selectedBeam] = delivered;
+  }
+  beamStates[selectedBeam] = "idle";
+  drawProgress(selectedBeam);
+  activeBeam = null;
+  updateDoseRateDisplay();
+  showRadiationWarning(false);
+  updateGantryActualLabel();
+  updateBeamOnButton();
+  const tick = document.getElementById(`tick-${selectedBeam}`);
+  if (tick) tick.textContent = "";
+}
+
+function updateMu() {
+  if (!activeBeam) return;
+  const b = activeBeam;
+  if (beamStates[b] !== "on") { updateDoseRateDisplay(); return; }
+  if (toleranceInterlock) { stopBeam(); return; }
+
+  const maxMu = PLAN[b]["Monitor Units"];
+  if (currentMu[b] < maxMu) {
+    currentMu[b] = Math.min(maxMu, currentMu[b] + 1);
+    drawProgress(b);
+    if ((PLAN[b]["Beam Type"] || "VMAT") === "VMAT") drawMlc();
+    updateDoseRateDisplay();
+    updateGantryAngle();
+    muTimer = setTimeout(updateMu, 90);
+  } else {
+    beamStates[b] = "complete";
+    const tick = document.getElementById(`tick-${b}`);
+    if (tick) tick.textContent = "✓";
+
+    const rec = DELIVERED_MU[selectedPatient][selectedPlanType];
+    if (currentMu[b] > (rec[b] || 0)) rec[b] = currentMu[b];
+
+    activeBeam = null;
+    drawProgress(b);
+    if ((PLAN[b]["Beam Type"] || "VMAT") === "VMAT") drawMlc();
+    updateDoseRateDisplay();
+    showRadiationWarning(false);
+    updateBeamOnButton();
+  }
+}
+
+function checkCollisionRisk(dir, curAngle, nextAngle) {
+  const lat = COUCH_ACTUAL ? (COUCH_ACTUAL.Lat || 0) : 0;
+  if (Math.abs(lat) <= 5) return false;
+  let curDanger, nextDanger;
+  if (lat > 5) {
+    curDanger = (70 <= curAngle && curAngle <= 110);
+    nextDanger = (70 <= nextAngle && nextAngle <= 110);
+  } else {
+    curDanger = (250 <= curAngle && curAngle <= 290);
+    nextDanger = (250 <= nextAngle && nextAngle <= 290);
+  }
+  if (curDanger) return false;
+  return nextDanger;
+}
+
+function updateGantryAngle() {
+  if (!selectedBeam || !PLAN[selectedBeam]) return;
+  const bd = PLAN[selectedBeam];
+  if ((bd["Beam Type"] || "VMAT") === "Static") { updateGantryActualLabel(); return; }
+
+  const dir = (bd.Direction || "CW").toUpperCase();
+  const actual = GANTRY_ACTUAL_ANGLE;
+  const endAngle = bd.ga_end;
+  const step = bd.deg_per_mu;
+
+  let nextAngle;
+  if (dir === "CW") {
+    if (cwDistance(actual, endAngle) <= step + 1e-9) {
+      GANTRY_ACTUAL_ANGLE = normDeg(endAngle);
+      updateGantryActualLabel();
+      return;
+    }
+    nextAngle = cwAdvance(actual, step);
+  } else {
+    if (ccwDistance(actual, endAngle) <= step + 1e-9) {
+      GANTRY_ACTUAL_ANGLE = normDeg(endAngle);
+      updateGantryActualLabel();
+      return;
+    }
+    nextAngle = ccwAdvance(actual, step);
+  }
+
+  if (crosses180(dir, actual, nextAngle)) {
+    stopBeam(); stopDrive();
+    return showAlert("Gantry Limit", "Gantry cannot travel through 180°.");
+  }
+  if (checkCollisionRisk(dir, actual, nextAngle)) {
+    stopBeam(); stopDrive();
+    return showAlert("Collision Risk", "⚠ Gantry blocked (moving into collision zone)");
+  }
+
+  if (dir === "CW" && !bd.wrap_allowed && actual <= 177 && nextAngle > 177) {
+    GANTRY_ACTUAL_ANGLE = 177; updateGantryActualLabel(); return;
+  }
+  if (dir === "CCW" && !bd.wrap_allowed && actual >= 183 && nextAngle < 183) {
+    GANTRY_ACTUAL_ANGLE = 183; updateGantryActualLabel(); return;
+  }
+
+  GANTRY_ACTUAL_ANGLE = normDeg(nextAngle);
+  updateGantryActualLabel();
+}
+
+function startDrive(dir) {
+  if (couchMoving) return;
+  driving = true;
+  driveDirection = dir;
+  clearTimeout(driveTimer);
+  driveLoop();
+}
+
+function stopDrive() {
+  driving = false;
+  clearTimeout(driveTimer);
+}
+
+function driveLoop() {
+  if (!driving) return;
+  performDrive();
+  if (driving) driveTimer = setTimeout(driveLoop, 50);
+}
+
+function performDrive() {
+  if (!driving || !selectedBeam || !PLAN[selectedBeam]) return;
+  const target = PLAN[selectedBeam].ga_start || 0;
+  const step = 0.5;
+  const dist = (driveDirection === "CW") ? cwDistance(GANTRY_ACTUAL_ANGLE, target) : ccwDistance(GANTRY_ACTUAL_ANGLE, target);
+  const nextAngle = (dist <= step)
+    ? normDeg(target)
+    : (driveDirection === "CW" ? cwAdvance(GANTRY_ACTUAL_ANGLE, step) : ccwAdvance(GANTRY_ACTUAL_ANGLE, step));
+
+  if (crosses180(driveDirection, GANTRY_ACTUAL_ANGLE, nextAngle)) {
+    stopDrive();
+    return showAlert("Gantry Limit", `Gantry cannot travel through 180°.\n\nPlease drive ${driveDirection === "CW" ? "CCW" : "CW"} instead.`);
+  }
+  if (checkCollisionRisk(driveDirection, GANTRY_ACTUAL_ANGLE, nextAngle)) {
+    stopDrive();
+    return showAlert("Collision Risk", "⚠ Collision risk detected.\n\nFurther gantry movement is blocked.");
+  }
+  GANTRY_ACTUAL_ANGLE = nextAngle;
+  if (dist <= step) stopDrive();
+  updateGantryActualLabel();
+}
+
+function updateGantryActualLabel() {
+  if (!selectedBeam || !PLAN || !PLAN[selectedBeam]) return;
+  const b = PLAN[selectedBeam];
+  const coll = b["Collimator"] ?? "15";
+  document.getElementById("gp-Coll").textContent = coll;
+  document.getElementById("ga-Coll").textContent = coll;
+  document.getElementById("ga-Ang").textContent = Math.round(GANTRY_ACTUAL_ANGLE) % 360;
+  document.getElementById("gp-Ang").textContent =
+    (b["Beam Type"] || "VMAT") === "VMAT" ? `${Math.round(b.ga_start)} → ${Math.round(b.ga_end)}` : (b["Gantry Angle"] ?? "0");
+  updateBeamOnButton();
+  drawRoomCamera();
+}
+
+function updateCouchActualLabels() {
+  for (const k of ["Rotation", "Vert", "Long", "Lat"]) {
+    document.getElementById(`ca-${k}`).textContent = COUCH_ACTUAL[k];
+  }
+  drawRoomCamera();
+}
+
+function stopCouchMove() {
+  clearTimeout(couchMoveJobId);
+  couchMoveJobId = null;
+  couchMoving = false;
+  updateBeamOnButton();
+}
+
+function startCouchMove(target, clearSaved) {
+  stopCouchMove();
+  couchMoving = true;
+  updateBeamOnButton();
+
+  const stepMove = () => {
+    if (!couchMoving) return;
+    let done = true;
+    for (const k of ["Rotation", "Vert", "Long", "Lat"]) {
+      const curr = parseFloat(COUCH_ACTUAL[k] || 0);
+      const goal = parseFloat(target[k] || 0);
+      const step = k === "Rotation" ? 0.1 : 0.4;
+      const diff = goal - curr;
+      let nextVal;
+      if (Math.abs(diff) <= step) {
+        nextVal = Math.round(goal * 10) / 10;
+      } else {
+        nextVal = Math.round((curr + (diff > 0 ? step : -step)) * 10) / 10;
+        done = false;
+      }
+      if (Object.is(nextVal, -0)) nextVal = 0.0;
+
+      if (k === "Lat" && Math.abs(nextVal) > 8) {
+        const dangerCenter = nextVal > 8 ? 270.0 : 90.0;
+        if (angleDiffDeg(GANTRY_ACTUAL_ANGLE, dangerCenter) <= 30.0) {
+          stopCouchMove();
+          return showAlert("Collision Risk", "Couch movement stopped: gantry is inside the collision zone.");
+        }
+      }
+      COUCH_ACTUAL[k] = nextVal;
+    }
+    updateCouchActualLabels();
+    if (done) {
+      couchMoving = false;
+      couchMoveJobId = null;
+      if (clearSaved) couchSavedActual = null;
+      updateBeamOnButton();
+    } else {
+      couchMoveJobId = setTimeout(stepMove, 50);
+    }
+  };
+  stepMove();
+}
+
+function couchCentre() {
+  if (activeBeam && beamStates[activeBeam] === "on") return showAlert("Beam Active", "Stop or pause the beam before moving the couch.");
+  if (!couchSavedActual) couchSavedActual = { ...COUCH_ACTUAL };
+  toleranceOverride = false;
+  const tw = document.getElementById("tol-warning");
+  tw.textContent = "";
+  tw.style.display = "none";
+  startCouchMove({ Rotation: 0.0, Vert: 0.0, Long: 140.0, Lat: 0.0 }, false);
+}
+
+function couchRestore() {
+  if (activeBeam && beamStates[activeBeam] === "on") return showAlert("Beam Active", "Stop or pause the beam before moving the couch.");
+  if (!couchSavedActual) return;
+  const rLat = couchSavedActual.Lat || 0;
+  if (Math.abs(rLat) > 8) {
+    const dangerCenter = rLat > 8 ? 270.0 : 90.0;
+    if (angleDiffDeg(GANTRY_ACTUAL_ANGLE, dangerCenter) <= 30.0) {
+      return showAlert("Collision Risk", "Cannot restore couch while the gantry is inside the collision zone.");
+    }
+  }
+  toleranceOverride = false;
+  const tw = document.getElementById("tol-warning");
+  tw.textContent = "";
+  tw.style.display = "none";
+  startCouchMove({ ...couchSavedActual }, true);
+}
+
+function emergencyStop() {
+  stopDrive();
+  stopCouchMove();
+  if (activeBeam) stopBeam();
+  interlocks["Keyswitch"] = false;
+  updateInterlockLabels();
+  updateDoseRateDisplay();
+  showRadiationWarning(false);
+  showAlert("Emergency Stop", "EMERGENCY STOP ACTIVATED!\n\nBeam terminated, gantry drive stopped, and keyswitch turned OFF.");
+}
+
+function showSignOffScreen() {
+  const p = PATIENTS[selectedPatient];
+  const fxTot = PLAN["Fractions"];
+  const doseFx = PLAN["Dose per fraction"];
+  const patFx = PATIENT_FRACTIONS[selectedPatient] ?? "N/A";
+  const rec = DELIVERED_MU[selectedPatient][selectedPlanType] || {};
+
+  let rowsHtml = "";
+  for (const b of Object.keys(rec)) {
+    const planned = PLAN[b] ? PLAN[b]["Monitor Units"] : 0;
+    rowsHtml += `<tr><td style="padding:2px 12px 2px 0;">${b}</td><td style="padding:2px 12px;">${rec[b]}</td><td style="padding:2px 12px;">${planned}</td></tr>`;
+  }
+
+  const body = document.getElementById("modal-body");
+  body.innerHTML = `
+    <div style="font-size:14px;font-weight:bold;margin-bottom:4px;">Patient Information</div>
+    <div style="font-size:13px;margin-bottom:10px;">Name: ${selectedPatient}<br/>D.O.B: ${p.DOB}<br/>Hospital No: ${p.hosp}</div>
+    <div style="font-size:14px;font-weight:bold;margin-bottom:4px;">Treatment Session</div>
+    <div style="font-size:13px;margin-bottom:10px;">Fraction: ${patFx} / ${fxTot}<br/>Dose per Fraction: ${doseFx} Gy</div>
+    <div style="font-size:14px;font-weight:bold;margin-bottom:4px;">Beam MU Summary</div>
+    <table style="font-size:12px;border-collapse:collapse;margin-bottom:12px;">
+      <tr><th align="left">Beam</th><th>Delivered</th><th>Planned</th></tr>
+      ${rowsHtml}
+    </table>
+    <div style="text-align:center;font-size:13px;">Enter your initials to sign off:<br/><input id="signoff-init" type="text"/></div>
+    <div class="modal-actions">
+      <button class="tk-btn" id="signoff-ok" style="background:#2E8B57;color:white;font-weight:bold;width:100px;">Sign Off</button>
+      <button class="tk-btn" id="signoff-cancel" style="width:100px;">Cancel</button>
+    </div>
+  `;
+  document.getElementById("modal-backdrop").classList.add("open");
+  document.getElementById("signoff-init").focus();
+  document.getElementById("signoff-cancel").onclick = closeModal;
+  document.getElementById("signoff-ok").onclick = () => {
+    const init = document.getElementById("signoff-init").value.trim();
+    if (!init) return alert("Please enter your initials.");
+    stopBeam();
+    stopDrive();
+    stopCouchMove();
+    closeModal();
+    selectedPatient = null;
+    selectedPlanType = null;
+    selectedPatientRadio = "";
+    buildPatientScreen();
+    showScreen("screen-patient");
+  };
+}
+
+// --- Event Wiring ---
+document.getElementById("btn-retract-imager").onclick = handleRetractImager;
+document.getElementById("btn-deploy-imager").onclick = handleDeployImager;
+document.getElementById("keyswitch-canvas").onclick = () => toggleInterlock("Keyswitch");
+document.getElementById("btn-beam-on").onclick = beamOn;
+document.getElementById("btn-pause").onclick = pauseResume;
+document.getElementById("btn-couch-centre").onclick = couchCentre;
+document.getElementById("btn-couch-restore").onclick = couchRestore;
+document.getElementById("btn-estop").onclick = emergencyStop;
+document.getElementById("btn-close-plan").onclick = showSignOffScreen;
+
+const bindHold = (id, dir) => {
+  const el = document.getElementById(id);
+  el.addEventListener("mousedown", () => startDrive(dir));
+  el.addEventListener("touchstart", e => { e.preventDefault(); startDrive(dir); });
+};
+bindHold("btn-drive-cw", "CW");
+bindHold("btn-drive-ccw", "CCW");
+window.addEventListener("mouseup", stopDrive);
+window.addEventListener("touchend", stopDrive);
+
+document.getElementById("tol-btn").onclick = (e) => {
+  e.stopPropagation();
+  document.getElementById("tol-menu").classList.toggle("open");
+};
+window.addEventListener("click", () => {
+  const m = document.getElementById("tol-menu");
+  if (m) m.classList.remove("open");
+});
+
+// Init
+buildHomeScreen();
+buildPatientScreen();
+</script>
+</body>
+</html>                 
