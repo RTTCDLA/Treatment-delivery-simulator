@@ -145,14 +145,14 @@
   .beam-row {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     margin: 2px 0;
   }
   .beam-btn {
-    width: 106px;
-    padding: 2px 4px;
-    font-size: 11px;
-    line-height: 15px;
+    flex: 1;
+    padding: 4px 6px;
+    font-size: 12px;
+    line-height: 16px;
     background: #EFEFEF;
     border: 2px solid #9CA3AF;
     box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9CA3AF;
@@ -639,7 +639,7 @@ const PATIENTS = {
   "Jane Doe":    { gender: "female", DOB: "19/08/1970", hosp: "X456YZE" },
   "Alice Brown": { gender: "female", DOB: "01/01/1980", hosp: "B001AAA" },
   "Bob Green":   { gender: "male",   DOB: "15/03/1965", hosp: "B002BBB" },
-  "Carol White": { gender: "female", DOB: "12/12/1990", hosp: "B003CCC" },
+  "Steve White": { gender: "male", DOB: "12/12/1990", hosp: "B003CCC" },
   "David Black": { gender: "male",   DOB: "22/07/1975", hosp: "B004DDD" },
   "Eva Blue":    { gender: "female", DOB: "30/05/1985", hosp: "B005EEE" },
   "Orla Grey":   { gender: "female", DOB: "10/10/1968", hosp: "B006FFF" },
@@ -663,7 +663,7 @@ const PATIENT_PLANS = {
     }
   },
   "Alice Brown": {
-    "Head and Neck": {
+    "Oropharynx": {
       "Fractions": 35, "Dose per fraction": 2.0,
       "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "179-181", "Field Size": "12 x 12 cm", "Collimator": "330" },
       "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "181-179", "Field Size": "12 x 12 cm", "Collimator": "30" }
@@ -676,9 +676,9 @@ const PATIENT_PLANS = {
       "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "0-181", "Field Size": "11 x 11 cm", "Collimator": "330" }
     }
   },
-  "Carol White": {
-    "Larynx": {
-      "Fractions": 30, "Dose per fraction": 2.0,
+  "Steven White": {
+    "Oral Cavity": {
+      "Fractions": 35, "Dose per fraction": 2.0,
       "ARC1": { "Beam Type": "VMAT", "Direction": "CW",  "Beam Energy": "6 MV", "Monitor Units": 205, "Gantry Angle": "181-179", "Field Size": "10 x 9 cm", "Collimator": "330" },
       "ARC2": { "Beam Type": "VMAT", "Direction": "CCW", "Beam Energy": "6 MV", "Monitor Units": 225, "Gantry Angle": "179-181", "Field Size": "10 x 9 cm", "Collimator": "330" }
     }
@@ -699,16 +699,16 @@ const PATIENT_PLANS = {
   },
   "Orla Grey": {
     "Right Breast": {
-      "Fractions": 15, "Dose per fraction": 1.667,
-      "RT MED TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "308", "Field Size": "11 x 10 cm", "Collimator": "15" },
-      "RT LAT TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "128", "Field Size": "11 x 10 cm", "Collimator": "15" }
+      "Fractions": 15, "Dose per fraction": 2.667,
+      "RT MED TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "52", "Field Size": "11 x 10 cm", "Collimator": "15" },
+      "RT LAT TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "232", "Field Size": "11 x 10 cm", "Collimator": "15" }
     }
   },
   "Grace Pink": {
     "Right Breast": {
-      "Fractions": 15, "Dose per fraction": 1.667,
-      "RT MED TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "308", "Field Size": "11 x 10 cm", "Collimator": "15" },
-      "RT LAT TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "128", "Field Size": "11 x 10 cm", "Collimator": "15" }
+      "Fractions": 15, "Dose per fraction": 2.667,
+      "RT MED TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 210, "Gantry Angle": "52", "Field Size": "11 x 10 cm", "Collimator": "15" },
+      "RT LAT TANG": { "Beam Type": "Static", "Beam Energy": "6 MV", "Monitor Units": 230, "Gantry Angle": "232", "Field Size": "11 x 10 cm", "Collimator": "15" }
     }
   },
   "Henry Orange": {
@@ -724,7 +724,7 @@ const PATIENT_COUCH = {
   "Jane Doe":    { Plan:{Rotation:0, Vert:-7, Long:120, Lat:0},      Actual:{Rotation:0.0, Vert:-6.7, Long:120.2, Lat:0.0} },
   "Alice Brown": { Plan:{Rotation:-1, Vert:2, Long:141, Lat:-0.5},   Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:-0.2} },
   "Bob Green":   { Plan:{Rotation:0.1, Vert:-12, Long:108, Lat:7.3}, Actual:{Rotation:0.0, Vert:-12.2, Long:108.2, Lat:7.2} },
-  "Carol White": { Plan:{Rotation:0.0, Vert:-8.1, Long:112, Lat:-0.3}, Actual:{Rotation:0.0, Vert:-8.2, Long:111.2, Lat:-0.2} },
+  "Steven White": { Plan:{Rotation:0.0, Vert:-8.1, Long:112, Lat:-0.3}, Actual:{Rotation:0.0, Vert:-8.2, Long:111.2, Lat:-0.2} },
   "David Black": { Plan:{Rotation:0.2, Vert:-1.5, Long:140.5, Lat:0.2}, Actual:{Rotation:0.0, Vert:-2.2, Long:140.2, Lat:-0.2} },
   "Eva Blue":    { Plan:{Rotation:-0.5, Vert:1.5, Long:140.5, Lat:-0.2}, Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:-0.2} },
   "Orla Grey":   { Plan:{Rotation:0.0, Vert:0.8, Long:138.8, Lat:13.1}, Actual:{Rotation:0.0, Vert:0.2, Long:140.2, Lat:14.0} },
@@ -734,8 +734,8 @@ const PATIENT_COUCH = {
 
 const PATIENT_FRACTIONS = {
   "John Smith": 32, "Jane Doe": 10, "Alice Brown": 33, "Bob Green": 22,
-  "Carol White": 17, "David Black": 33, "Eva Blue": 8, "Frank Grey": 16,
-  "Grace Pink": 15, "Henry Orange": 5
+  "Steven White": 17, "David Black": 33, "Eva Blue": 8, "Orla Grey": 15,
+  "Grace Pink": 6, "Henry Orange": 5
 };
 
 const PATIENT_PROMPTS = {
@@ -1169,7 +1169,9 @@ function updateBeamInfo() {
   document.getElementById("bd-coll").textContent = `${coll}°`;
   document.getElementById("bd-gantry").textContent =
     btype === "VMAT" ? `${Math.round(b.ga_start)}° → ${Math.round(b.ga_end)}°` : `${b["Gantry Angle"] ?? "N/A"}°`;
+  const isElectron = String(b["Beam Energy"] || "").includes("MeV");
   document.getElementById("bd-mlcs").textContent =
+    isElectron ? "N/A" : (btype === "VMAT" ? "Dynamic" : (btype === "Imaging" ? "Open" : "Shaped"));
     btype === "VMAT" ? "Dynamic" : (btype === "Imaging" ? "Open" : "Shaped");
   document.getElementById("bd-bolus").textContent = selectedPatient === "Grace Pink" ? "10 mm Superflab" : "N/A";
   document.getElementById("bd-acc").textContent = selectedPatient === "Henry Orange" ? "10 x 10 Applicator" : "None";
@@ -1184,7 +1186,12 @@ function drawMlc() {
   ctx.fillRect(0, 0, w, h);
 
   const bd = PLAN && selectedBeam ? PLAN[selectedBeam] : {};
+  const isElectron = String(bd["Beam Energy"] || "").includes("MeV");
+  if (isElectron) return;
+
   const isVmat = (bd["Beam Type"] || "VMAT") === "VMAT";
+  const isRightBreast = (selectedPlanType === "Right Breast");
+
   let phase = 0;
   if (isVmat) {
     const tot = Math.max(1, parseInt(bd["Monitor Units"] || 1, 10));
@@ -1192,7 +1199,10 @@ function drawMlc() {
     phase = (now / tot) * Math.PI * 4 + (selectedBeam.includes("1") ? 0 : 1.6);
   }
 
-  const offsets = [22, 29, 36, 43, 49, 54, 58, 60, 60, 58, 54, 49, 43, 36, 29, 22];
+  const offsets     = [22, 29, 36, 43, 49, 54, 58, 60, 60, 58, 54, 49, 43, 36, 29, 22];
+  const breastLeft  = [88, 82, 76, 70, 64, 58, 52, 46, 40, 35, 30, 26, 23, 21, 20, 20];
+  const breastRight = [132, 131, 130, 128, 125, 121, 116, 110, 103, 95, 86, 78, 70, 64, 59, 56];
+
   const n = offsets.length;
   ctx.lineWidth = 1;
   ctx.strokeStyle = "#000000";
@@ -1202,7 +1212,10 @@ function drawMlc() {
     const y2 = Math.round((i + 1) * (h / n));
     const off = offsets[i] * sx;
     let lx, rx;
-    if (isVmat) {
+    if (isRightBreast) {
+      lx = breastLeft[i] * sx;
+      rx = breastRight[i] * sx;
+    } else if (isVmat) {
       const modL = 16.5 * sx * Math.sin(phase + i * 0.45);
       const modR = 16.5 * sx * Math.cos(phase * 0.9 - i * 0.35);
       lx = Math.max(7, Math.min(w - 18, cx - off + modL));
@@ -1359,7 +1372,16 @@ function drawRoomCamera() {
   const bedX = cx + Math.max(-25, Math.min(25, lat * 1.7)) * s;
   const bedY = cy + Math.max(-5.5, Math.min(7.0, -vert * 0.55)) * s;
 
-  // Patient torso + head
+  // Patient head FIRST (behind shoulders/body when looking from the feet)
+  ctx.beginPath();
+  ctx.ellipse(bedX, bedY - 11 * s, 10 * s, 9 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#60A5FA";
+  ctx.fill();
+  ctx.strokeStyle = "#2563EB";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Patient torso/shoulders SECOND (in front, overlapping lower part of head)
   ctx.beginPath();
   ctx.ellipse(bedX, bedY - 3 * s, 36 * s, 10 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#93C5FD";
@@ -1367,10 +1389,31 @@ function drawRoomCamera() {
   ctx.strokeStyle = "#3B82F6";
   ctx.lineWidth = 1;
   ctx.stroke();
+  
+  // Yellow Superflab bolus strip on the right side for Grace Pink
+  if (selectedPatient === "Grace Pink") {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(bedX, bedY - 3 * s, 37.5 * s, 11.5 * s, 0, -3.09, -1.88);
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 3.5 * s;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.restore();
+  }
+  
+  // Two little feet in the foreground (resting on couch, staying below anterior body)
+  ctx.fillStyle = "#BFDBFE";
+  ctx.strokeStyle = "#2563EB";
+  ctx.lineWidth = 1;
 
   ctx.beginPath();
-  ctx.ellipse(bedX, bedY - 10 * s, 10 * s, 8 * s, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#BFDBFE";
+  ctx.ellipse(bedX - 16 * s, bedY - 2 * s, 4 * s, 8 * s, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(bedX + 16 * s, bedY - 2 * s, 4 * s, 8 * s, 0.15, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -1391,15 +1434,24 @@ function drawRoomCamera() {
   const beamRunning = Boolean(activeBeam && beamStates[activeBeam] === "on");
   if (beamRunning) {
     const b1 = pt(53, -6), b2 = pt(53, 6), b3 = pt(-48, 16), b4 = pt(-48, -16), cEnd = pt(-48, 0);
-    ctx.strokeStyle = "#FACC15";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b4[0], b4[1]);
-    ctx.moveTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]);
-    ctx.stroke();
+    const beamIsElectron = Boolean(
+      PLAN && selectedBeam && PLAN[selectedBeam] &&
+      String(PLAN[selectedBeam]["Beam Energy"] || "").includes("MeV")
+    );
+
+    if (!beamIsElectron) {
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b4[0], b4[1]);
+      ctx.moveTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]);
+      ctx.stroke();
+    }
+
     ctx.save();
     ctx.setLineDash([3, 3]);
     ctx.strokeStyle = "#FEF08A";
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo((b1[0] + b2[0]) / 2, (b1[1] + b2[1]) / 2);
     ctx.lineTo(cEnd[0], cEnd[1]);
@@ -1449,6 +1501,26 @@ function drawRoomCamera() {
   drawPoly([pt(100,-6), pt(100,6), pt(88,6), pt(88,-6)], "#4B5563", "#9CA3AF");
   drawPoly([pt(88,-12), pt(88,12), pt(64,11), pt(64,-11)], "#9CA3AF", "#E5E7EB");
   drawPoly([pt(64,-8), pt(64,8), pt(53,7), pt(53,-7)], "#6B7280", "#D1D5DB");
+  
+  // Electron applicator cone when an MeV electron beam is selected
+  const curBeamData = (PLAN && selectedBeam) ? PLAN[selectedBeam] : null;
+  const isElectron = curBeamData && String(curBeamData["Beam Energy"] || "").includes("MeV");
+  if (isElectron) {
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 2;
+    const drawBar = (p1, p2) => {
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    };
+    // Side rails extending from snout (r=53) down toward patient (r=28)
+    drawBar(pt(53, -6), pt(28, -5));
+    drawBar(pt(53, 6),  pt(28, 5));
+    // Scraper / end-frame trays
+    drawBar(pt(41, -7), pt(41, 7));
+    drawBar(pt(28, -6), pt(28, 6));
+  }
 
   // Overlays
   ctx.font = "bold 9px Arial";
@@ -1767,6 +1839,8 @@ function updateMu() {
   const maxMu = PLAN[b]["Monitor Units"];
   if (currentMu[b] < maxMu) {
     currentMu[b] = Math.min(maxMu, currentMu[b] + 1);
+  const rec = DELIVERED_MU[selectedPatient][selectedPlanType];
+    if (currentMu[b] > (rec[b] || 0)) rec[b] = currentMu[b];
     drawProgress(b);
     if ((PLAN[b]["Beam Type"] || "VMAT") === "VMAT") drawMlc();
     updateDoseRateDisplay();
@@ -2004,6 +2078,10 @@ function emergencyStop() {
 }
 
 function showSignOffScreen() {
+  if (activeBeam && beamStates[activeBeam] === "on") {
+    pauseResume();
+  }
+
   const p = PATIENTS[selectedPatient];
   const fxTot = PLAN["Fractions"];
   const doseFx = PLAN["Dose per fraction"];
@@ -2013,7 +2091,8 @@ function showSignOffScreen() {
   let rowsHtml = "";
   for (const b of Object.keys(rec)) {
     const planned = PLAN[b] ? PLAN[b]["Monitor Units"] : 0;
-    rowsHtml += `<tr><td style="padding:2px 12px 2px 0;">${b}</td><td style="padding:2px 12px;">${rec[b]}</td><td style="padding:2px 12px;">${planned}</td></tr>`;
+    const delivered = Math.max(rec[b] || 0, currentMu[b] || 0);
+    rowsHtml += `<tr><td style="padding:2px 12px 2px 0;">${b}</td><td style="padding:2px 12px;">${delivered}</td><td style="padding:2px 12px;">${planned}</td></tr>`;
   }
 
   const body = document.getElementById("modal-body");
@@ -2039,6 +2118,9 @@ function showSignOffScreen() {
   document.getElementById("signoff-ok").onclick = () => {
     const init = document.getElementById("signoff-init").value.trim();
     if (!init) return alert("Please enter your initials.");
+    for (const b of Object.keys(currentMu)) {
+      if (currentMu[b] > (rec[b] || 0)) rec[b] = currentMu[b];
+    }
     stopBeam();
     stopDrive();
     stopCouchMove();
